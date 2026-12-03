@@ -1,0 +1,4723 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <script>
+    /* Primeira vez x logins seguintes: quem já concluiu a introdução vai direto para a área de trabalho.
+       (Simulação com localStorage; no futuro esta leitura virá do cadastro do usuário no servidor.)
+       Para rever a introdução em testes: abra pagina1.html?intro=1 */
+    /* ENDEREÇO DA ÁREA DE TRABALHO (único ponto a editar se o endereço mudar) */
+    window.JQ_AREA_URL = "https://cpenorte.github.io/pagina2/";
+    (function () {
+      try {
+        var p = new URLSearchParams(location.search);
+        if (p.has("intro")) { localStorage.removeItem("juridiquiz.usuario"); return; }
+        var u = JSON.parse(localStorage.getItem("juridiquiz.usuario") || "null");
+        if (u && u.introConcluida) { window.__JQ_SKIP = true; location.replace(window.JQ_AREA_URL); }
+      } catch (e) {}
+    })();
+  </script>
+  <title>Juridiquiz — Aviso Inicial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Luckiest+Guy&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-main: #131825;
+      --bg-glow: rgba(37, 99, 235, 0.06);
+      --text-primary: #f8fafc;
+      --text-accent: #facc15;
+      --text-stroke: #0b1020;
+      --bar-wood-dark: #2c1810;
+      --bar-wood-border: #6b3e26;
+      --bar-gold-rim: #d97706;
+      --btn-yellow: #facc15;
+      --btn-ink: #0b1020;
+      --btn-yellow-shadow: #a16207;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100dvh;
+      background-color: var(--bg-main);
+      background-image: radial-gradient(circle at 50% 45%, var(--bg-glow) 0%, transparent 65%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+      font-family: "Luckiest Guy", "Fredoka", "Comic Sans MS", cursive, sans-serif;
+    }
+
+    /* ============================================================
+       TELA DE AVISO: AMBIENTAÇÃO DE PEDRA E ARDÓSIA + CAIXA DE AVISO
+       ============================================================ */
+    .notice-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(12px, 2.5vw, 24px);
+      background-color: #161b26;
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.95s ease;
+    }
+
+    .notice-screen.active {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .notice-screen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .notice-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+
+    .notice-particles-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      overflow: visible;
+    }
+
+    .notice-hud {
+      position: relative;
+      z-index: 2;
+      width: min(680px, 94vw);
+      max-height: calc(100dvh - 28px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.95s ease;
+    }
+
+    .notice-hud.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .attention-header {
+      width: min(260px, 52vw);
+      margin: 0 auto -4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .attention-svg {
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      display: block;
+    }
+
+    .attention-word {
+      font-family: "Luckiest Guy", "Fredoka", "Comic Sans MS", cursive, sans-serif;
+      font-size: 62px;
+      letter-spacing: 1px;
+      dominant-baseline: central;
+    }
+
+    .attention-letter {
+      fill: var(--text-accent);
+      filter: drop-shadow(0px 4px 0px #0b1020) drop-shadow(0px 7px 14px rgba(250, 204, 21, 0.28));
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: letterWaveSvg 3.2s ease-in-out infinite;
+      animation-delay: calc(var(--i) * 0.11s);
+    }
+
+    .notice-box {
+      position: relative;
+      width: 100%;
+      margin: 0 auto;
+      overflow-y: visible;
+      background: rgba(15, 20, 32, 0.92);
+      border: 2px solid rgba(148, 163, 184, 0.28);
+      border-radius: 14px;
+      padding: 15px 22px;
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(6px);
+    }
+
+    .notice-paragraph {
+      color: #f8fafc;
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(0.86rem, 1.35vw, 0.96rem);
+      line-height: 1.46;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      text-align: justify;
+      text-justify: inter-word;
+    }
+
+    .notice-paragraph + .notice-paragraph {
+      margin-top: 1.5em;
+    }
+
+    .notice-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.42s ease, transform 0.42s ease;
+    }
+
+    .notice-word.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .notice-word.bold-term {
+      font-weight: 700;
+      color: var(--text-accent);
+    }
+
+    /* Padrão unificado dos botões de avanço (amarelo, igual ao "Simulado Gratuito" da área de trabalho) */
+    .acknowledge-btn,
+    .advance-btn {
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+      color: var(--btn-ink);
+      -webkit-appearance: none;
+      appearance: none;
+      background: var(--btn-yellow);
+      background-image: none;
+      border: 3px solid var(--btn-ink);
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--btn-yellow-shadow);
+      min-height: 48px;                      /* área de toque confortável no celular */
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .acknowledge-btn {
+      font-size: clamp(0.95rem, 2.4vw, 1.05rem);
+      padding: 10px 26px;
+      flex-shrink: 0;
+    }
+
+    .advance-btn {
+      font-size: clamp(1rem, 2.6vw, 1.12rem);
+      padding: 10px 34px;
+    }
+
+    .acknowledge-btn.ready,
+    .advance-btn.ready {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* Efeito de pressionamento: o botão "afunda" (hover no computador, toque/clique em qualquer aparelho) */
+    .acknowledge-btn.ready:active:not(:disabled),
+    .advance-btn.ready:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--btn-yellow-shadow);
+    }
+
+    @media (hover: hover) {
+      .acknowledge-btn.ready:hover:not(:disabled),
+      .advance-btn.ready:hover:not(:disabled) {
+        transform: translateY(4px);
+        box-shadow: 0 1px 0 var(--btn-yellow-shadow);
+      }
+    }
+
+    /* ============================================================
+       TELA SPLASH / CARREGAMENTO (USADA NO INÍCIO E APÓS O AVISO)
+       ============================================================ */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 10px;
+      background-color: var(--bg-main);
+      /* brilho central + pequenos pontos amarelos espalhados (estrelas), bem distantes entre si */
+      background-image:
+        radial-gradient(circle at 50% 45%, var(--bg-glow) 0%, transparent 65%),
+        radial-gradient(circle, rgba(250, 204, 21, 0.75) 0 1.2px, transparent 1.9px),
+        radial-gradient(circle, rgba(250, 204, 21, 0.5) 0 1px, transparent 1.6px),
+        radial-gradient(circle, rgba(250, 204, 21, 0.65) 0 1.5px, transparent 2.2px);
+      background-size: 100% 100%, 211px 167px, 137px 233px, 283px 191px;
+      background-position: 0 0, 37px 53px, 91px 17px, 149px 101px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.95s ease;
+    }
+
+    .splash-screen.active {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .splash-screen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .logo-stage {
+      width: min(740px, 92vw);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transform: translateY(14px);
+    }
+
+    .unified-logo-svg {
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      display: block;
+    }
+
+    .svg-word-juridi,
+    .svg-word-quiz {
+      font-family: "Luckiest Guy", "Fredoka", "Comic Sans MS", cursive, sans-serif;
+      font-size: 86px;
+      letter-spacing: 0px;
+      dominant-baseline: central;
+    }
+
+    .svg-letter {
+      fill: var(--text-primary);
+      filter: drop-shadow(0px 4px 0px #0b1020) drop-shadow(0px 7px 12px rgba(0, 0, 0, 0.55));
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: letterWaveSvg 3.2s ease-in-out infinite;
+      animation-delay: calc(var(--i) * 0.11s);
+    }
+
+    .svg-word-quiz .svg-letter {
+      fill: var(--text-accent);
+      filter: drop-shadow(0px 4px 0px #0b1020) drop-shadow(0px 7px 14px rgba(250, 204, 21, 0.25));
+    }
+
+    @keyframes letterWaveSvg {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-7px) rotate(calc(var(--tilt, 1) * 1.6deg));
+      }
+    }
+
+    .svg-particle {
+      transform-box: fill-box;
+      transform-origin: center;
+      opacity: 0;
+      filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.9));
+      animation: particleOrbitSvg var(--dur, 4.2s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes particleOrbitSvg {
+      0% {
+        opacity: 0;
+        transform: translate(0px, 10px) scale(0.4);
+      }
+      25% {
+        opacity: 0.95;
+      }
+      50% {
+        opacity: 0.85;
+        transform: translate(var(--dx, 12px), var(--dy, -18px)) scale(1.15);
+      }
+      80% {
+        opacity: 0.4;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(var(--dx, 12px) * -0.6), calc(var(--dy, -18px) - 14px)) scale(0.35);
+      }
+    }
+
+    .wizard-head {
+      animation: floatHead 4s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes floatHead {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    .splash-screen .eye-group {
+      transform-origin: 200px 158px;
+      animation: idleBlink 3s ease-in-out infinite;
+    }
+
+    @keyframes idleBlink {
+      0%, 84%, 100% {
+        transform: scaleY(1);
+      }
+      89% {
+        transform: scaleY(0.08);
+      }
+      94% {
+        transform: scaleY(1);
+      }
+    }
+
+    .wizard-mouth {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .wizard-mouth.mumble {
+      animation: mumbleComplaint 1.45s ease-in-out forwards;
+    }
+
+    @keyframes mumbleComplaint {
+      0% {
+        transform: translate(0px, 0px) scaleY(1) scaleX(1);
+      }
+      18% {
+        transform: translate(-0.8px, 0.8px) scaleY(1.45) scaleX(0.92);
+      }
+      38% {
+        transform: translate(0.9px, 0.3px) scaleY(0.85) scaleX(1.04);
+      }
+      58% {
+        transform: translate(-0.7px, 0.9px) scaleY(1.35) scaleX(0.95);
+      }
+      78% {
+        transform: translate(0.5px, 0.2px) scaleY(0.9) scaleX(1.02);
+      }
+      100% {
+        transform: translate(0px, 0px) scaleY(1) scaleX(1);
+      }
+    }
+
+    .splash-screen .star-twinkle-1 {
+      animation: twinkleGold 3s ease-in-out infinite;
+    }
+
+    .splash-screen .star-twinkle-2 {
+      animation: twinkleGold 3s ease-in-out infinite 1s;
+    }
+
+    .splash-screen .star-twinkle-3 {
+      animation: twinkleGold 3s ease-in-out infinite 2s;
+    }
+
+    @keyframes twinkleGold {
+      0%, 100% {
+        opacity: 0.65;
+        filter: drop-shadow(0 0 1px #ffd700);
+      }
+      50% {
+        opacity: 1;
+        filter: drop-shadow(0 0 5px #ffea00);
+      }
+    }
+
+    .loading-box {
+      margin-top: 52px;
+      width: min(215px, 60vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      user-select: none;
+    }
+
+    .loading-label {
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.82rem, 2.8vw, 0.96rem);
+      color: #fef08a;
+      letter-spacing: 0.7px;
+      text-shadow:
+        0 2px 0 #0b1020,
+        0 4px 10px rgba(0, 0, 0, 0.5);
+      animation: labelBob 1.6s ease-in-out infinite;
+    }
+
+    @keyframes labelBob {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-2px);
+      }
+    }
+
+    .potion-bar-frame {
+      width: 100%;
+      height: 18px;
+      background: var(--bar-wood-dark);
+      border: 3px solid var(--bar-wood-border);
+      outline: 2.5px solid #0b1020;
+      border-radius: 999px;
+      padding: 2px;
+      position: relative;
+      box-shadow:
+        0 4px 0 #0b1020,
+        inset 0 2px 5px rgba(0, 0, 0, 0.65);
+    }
+
+    .potion-bar-frame::before,
+    .potion-bar-frame::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      background: #facc15;
+      border: 2px solid #0b1020;
+      border-radius: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+    }
+
+    .potion-bar-frame::before {
+      left: -5px;
+    }
+
+    .potion-bar-frame::after {
+      right: -5px;
+    }
+
+    .potion-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .potion-fill.running {
+      animation: fillPotion 10s cubic-bezier(0.25, 0.85, 0.45, 1) forwards;
+    }
+
+    .potion-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.22) 0px,
+        rgba(255, 255, 255, 0.22) 10px,
+        transparent 10px,
+        transparent 20px
+      );
+      background-size: 28px 28px;
+      animation: potionStripes 0.9s linear infinite;
+    }
+
+    @keyframes fillPotion {
+      0% { width: 0%; }
+      18% { width: 24%; }
+      45% { width: 52%; }
+      72% { width: 79%; }
+      90% { width: 94%; }
+      100% { width: 100%; }
+    }
+
+    @keyframes potionStripes {
+      0% { background-position: 0 0; }
+      100% { background-position: 28px 0; }
+    }
+
+    /* ============================================================
+       PADRONIZAÇÃO GLOBAL DE ENQUADRAMENTO, ESCALA E FADE-OUT
+       ============================================================ */
+    .characters-stage,
+    .king-stage,
+    .queen-stage,
+    .blue-wizard-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: clamp(50px, calc(19vh - 60px), 115px);
+      opacity: 1;
+      transition: opacity 0.85s ease;
+    }
+
+    /* Referência exata de aproximação da primeira cena do Dark Wizard */
+    .dark-wizard-wrap,
+    .blue-wizard-wrap {
+      width: clamp(299px, 44.2vw, 507px);
+      aspect-ratio: 400 / 450;
+      margin: 0 auto;
+      opacity: 0;
+      transition: opacity 0.95s ease;
+    }
+
+    /* Rei e Rainha possuem coroas mais baixas que o chapéu pontudo dos magos;
+       ajustamos a escala visual para manter a mesma presença e aproximação na tela */
+    .king-wrap,
+    .queen-wrap {
+      width: clamp(326px, 48.2vw, 552px);
+      aspect-ratio: 400 / 450;
+      margin: 0 auto;
+      opacity: 0;
+      transition: opacity 0.95s ease;
+    }
+
+    .dark-wizard-wrap.enter,
+    .king-wrap.enter,
+    .queen-wrap.enter,
+    .blue-wizard-wrap.enter {
+      opacity: 1;
+    }
+
+    .dark-wizard-svg,
+    .king-svg,
+    .queen-svg,
+    .blue-wizard-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      display: block;
+    }
+
+    .dialogue-hud {
+      position: absolute;
+      left: 50%;
+      bottom: clamp(18px, 4vh, 36px);
+      transform: translateX(-50%);
+      width: min(640px, 92vw);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.75s ease;
+    }
+
+    .dialogue-hud.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .dialogue-hud.centered-prompt {
+      bottom: auto;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      gap: 18px;
+    }
+
+    .dialogue-hud.centered-prompt.visible {
+      transform: translate(-50%, -50%);
+    }
+
+    .dialogue-box {
+      width: 100%;
+      background: rgba(15, 20, 32, 0.92);
+      border: 2px solid rgba(148, 163, 184, 0.28);
+      border-radius: 14px;
+      padding: clamp(14px, 3vw, 20px) clamp(16px, 3.6vw, 24px);
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(6px);
+    }
+
+    .dialogue-word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.42s ease, transform 0.42s ease;
+    }
+
+    .dialogue-word.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       CENAS DO FEITICEIRO NO CASTELO
+       ============================================================ */
+    .castle-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.95s ease;
+      background-color: #161b26;
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+    }
+
+    .castle-scene.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .castle-scene.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .castle-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .wizard-body {
+      animation: floatWizard 4s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes floatWizard {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .dark-wizard-svg .dark-eye-group {
+      transform-origin: 200px 158px;
+      animation: darkWizardIdleBlink 3s ease-in-out infinite;
+    }
+
+    @keyframes darkWizardIdleBlink {
+      0%, 84%, 100% {
+        transform: scaleY(1);
+      }
+      89% {
+        transform: scaleY(0.08);
+      }
+      94% {
+        transform: scaleY(1);
+      }
+    }
+
+    .dark-wizard-mouth {
+      transform-box: fill-box;
+      transform-origin: center 35%;
+    }
+
+    .dark-wizard-mouth.talking {
+      animation: darkWizardTalk 0.78s ease-in-out infinite;
+    }
+
+    @keyframes darkWizardTalk {
+      0%, 100% {
+        transform: translateY(0px) scaleY(1) scaleX(1);
+      }
+      22% {
+        transform: translateY(1.3px) scaleY(1.85) scaleX(0.92);
+      }
+      45% {
+        transform: translateY(0.2px) scaleY(1.1) scaleX(0.99);
+      }
+      68% {
+        transform: translateY(1.1px) scaleY(1.6) scaleX(0.94);
+      }
+      86% {
+        transform: translateY(0.1px) scaleY(1.05) scaleX(1);
+      }
+    }
+
+    .staff-group {
+      animation: floatStaff 4s ease-in-out infinite;
+      animation-delay: -0.5s;
+    }
+
+    @keyframes floatStaff {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-14px) rotate(1.5deg);
+      }
+    }
+
+    .orb-glow {
+      animation: pulseOrb 2.5s ease-in-out infinite;
+      transform-origin: 295px 155px;
+    }
+
+    @keyframes pulseOrb {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.7;
+      }
+      50% {
+        transform: scale(1.25);
+        opacity: 1;
+      }
+    }
+
+    .dark-wizard-svg .star-twinkle-1 {
+      animation: twinkleRed 3s ease-in-out infinite;
+    }
+
+    .dark-wizard-svg .star-twinkle-2 {
+      animation: twinkleRed 3s ease-in-out infinite 1s;
+    }
+
+    .dark-wizard-svg .star-twinkle-3 {
+      animation: twinkleRed 3s ease-in-out infinite 2s;
+    }
+
+    @keyframes twinkleRed {
+      0%, 100% {
+        opacity: 0.65;
+        filter: drop-shadow(0 0 1px #7f1d1d);
+      }
+      50% {
+        opacity: 1;
+        filter: drop-shadow(0 0 5px #991b1b);
+      }
+    }
+
+    .particle-1 {
+      animation: riseParticle 3.5s ease-in infinite;
+    }
+
+    .particle-2 {
+      animation: riseParticle 4.2s ease-in infinite 1.2s;
+    }
+
+    .particle-3 {
+      animation: riseParticle 3s ease-in infinite 2.1s;
+    }
+
+    @keyframes riseParticle {
+      0% {
+        transform: translateY(0px) scale(0.5);
+        opacity: 0;
+      }
+      30% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-45px) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    .floor-shadow {
+      animation: shadowScale 4s ease-in-out infinite;
+      transform-origin: 200px 415px;
+    }
+
+    @keyframes shadowScale {
+      0%, 100% {
+        transform: scaleX(1);
+        opacity: 0.5;
+      }
+      50% {
+        transform: scaleX(0.85);
+        opacity: 0.3;
+      }
+    }
+
+    .dialogue-text {
+      color: #f8fafc;
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(0.95rem, 2.3vw, 1.12rem);
+      line-height: 1.55;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      text-align: justify;
+      text-justify: inter-word;
+    }
+
+    /* ============================================================
+       CENAS DO REI CORRUPTO
+       ============================================================ */
+    .king-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.95s ease;
+      background-color: #141923;
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+    }
+
+    .king-scene.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .king-scene.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .king-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .king-body {
+      animation: floatKing 4s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes floatKing {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .king-eye-group {
+      transform-origin: 200px 158px;
+      animation: kingIdleBlink 3s ease-in-out infinite;
+    }
+
+    @keyframes kingIdleBlink {
+      0%, 84%, 100% {
+        transform: scaleY(1);
+      }
+      89% {
+        transform: scaleY(0.08);
+      }
+      94% {
+        transform: scaleY(1);
+      }
+    }
+
+    .king-mouth {
+      transform-box: fill-box;
+      transform-origin: center 35%;
+    }
+
+    .king-mouth.talking {
+      animation: kingTalk 0.72s ease-in-out infinite;
+    }
+
+    @keyframes kingTalk {
+      0%, 100% {
+        transform: translateY(0px) scaleY(1) scaleX(1);
+      }
+      24% {
+        transform: translateY(1.2px) scaleY(1.75) scaleX(0.93);
+      }
+      48% {
+        transform: translateY(0.2px) scaleY(1.08) scaleX(0.99);
+      }
+      72% {
+        transform: translateY(1px) scaleY(1.5) scaleX(0.95);
+      }
+      88% {
+        transform: translateY(0.1px) scaleY(1.04) scaleX(1);
+      }
+    }
+
+    .scepter-group {
+      animation: floatScepter 4s ease-in-out infinite;
+      animation-delay: -0.5s;
+    }
+
+    @keyframes floatScepter {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-14px) rotate(1.5deg);
+      }
+    }
+
+    .king-svg .star-twinkle-1 {
+      animation: twinkleWine 3s ease-in-out infinite;
+    }
+
+    .king-svg .star-twinkle-2 {
+      animation: twinkleWine 3s ease-in-out infinite 1s;
+    }
+
+    .king-svg .star-twinkle-3 {
+      animation: twinkleWine 3s ease-in-out infinite 2s;
+    }
+
+    @keyframes twinkleWine {
+      0%, 100% {
+        opacity: 0.65;
+        filter: drop-shadow(0 0 1px #58111a);
+      }
+      50% {
+        opacity: 1;
+        filter: drop-shadow(0 0 5px #881337);
+      }
+    }
+
+    .king-particle-1 {
+      animation: riseParticle 3.5s ease-in infinite;
+    }
+
+    .king-particle-2 {
+      animation: riseParticle 4.2s ease-in infinite 1.2s;
+    }
+
+    .king-particle-3 {
+      animation: riseParticle 3s ease-in infinite 2.1s;
+    }
+
+    .king-particle-4 {
+      animation: riseParticle 3.8s ease-in infinite 0.6s;
+    }
+
+    .king-dialogue-text {
+      color: #f8fafc;
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(1.02rem, 2.1vw, 1.24rem);
+      line-height: 1.5;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      text-align: justify;
+      text-justify: inter-word;
+    }
+
+    /* ============================================================
+       CENAS DA RAINHA
+       ============================================================ */
+    .queen-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 18;
+      display: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.95s ease;
+      background-color: #131822;
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+    }
+
+    .queen-scene.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .queen-scene.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .queen-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .queen-body {
+      animation: floatQueen 4s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes floatQueen {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .queen-svg .queen-eye-group {
+      transform-origin: 200px 157px;
+      animation: queenIdleBlink 3s ease-in-out infinite;
+    }
+
+    @keyframes queenIdleBlink {
+      0%, 84%, 100% {
+        transform: scaleY(1);
+      }
+      89% {
+        transform: scaleY(0.08);
+      }
+      94% {
+        transform: scaleY(1);
+      }
+    }
+
+    .queen-mouth {
+      transform-box: fill-box;
+      transform-origin: center 40%;
+    }
+
+    .queen-mouth.talking {
+      animation: queenTalk 0.7s ease-in-out infinite;
+    }
+
+    @keyframes queenTalk {
+      0%, 100% {
+        transform: translateY(0px) scaleY(1) scaleX(1);
+      }
+      24% {
+        transform: translateY(1.2px) scaleY(1.85) scaleX(0.94);
+      }
+      48% {
+        transform: translateY(0.2px) scaleY(1.12) scaleX(0.99);
+      }
+      72% {
+        transform: translateY(1px) scaleY(1.6) scaleX(0.95);
+      }
+      88% {
+        transform: translateY(0.1px) scaleY(1.05) scaleX(1);
+      }
+    }
+
+    .wand-scepter-group {
+      animation: floatWandScepter 4s ease-in-out infinite;
+      animation-delay: -0.5s;
+    }
+
+    @keyframes floatWandScepter {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+      }
+      50% {
+        transform: translateY(-14px) rotate(1.5deg);
+      }
+    }
+
+    .queen-svg .star-twinkle-1 {
+      animation: twinkleGoldQueen 3s ease-in-out infinite;
+    }
+
+    .queen-svg .star-twinkle-2 {
+      animation: twinkleGoldQueen 3s ease-in-out infinite 1s;
+    }
+
+    .queen-svg .star-twinkle-3 {
+      animation: twinkleGoldQueen 3s ease-in-out infinite 2s;
+    }
+
+    @keyframes twinkleGoldQueen {
+      0%, 100% {
+        opacity: 0.65;
+        filter: drop-shadow(0 0 1px #eab308);
+      }
+      50% {
+        opacity: 1;
+        filter: drop-shadow(0 0 5px #fef08a);
+      }
+    }
+
+    .queen-particle-1 {
+      animation: riseParticle 3.5s ease-in infinite;
+    }
+
+    .queen-particle-2 {
+      animation: riseParticle 4.2s ease-in infinite 1.2s;
+    }
+
+    .queen-particle-3 {
+      animation: riseParticle 3s ease-in infinite 2.1s;
+    }
+
+    .queen-particle-4 {
+      animation: riseParticle 3.8s ease-in infinite 0.6s;
+    }
+
+    .queen-dialogue-text {
+      color: #f8fafc;
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(0.98rem, 2.1vw, 1.18rem);
+      line-height: 1.5;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      text-align: justify;
+      text-justify: inter-word;
+    }
+
+    /* ============================================================
+       CARREGAMENTO DE BATALHA (ESPADAS CRUZADAS)
+       ============================================================ */
+    .battle-loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 10px;
+      background-color: #26090d;
+      background-image: radial-gradient(circle at 50% 45%, rgba(185, 28, 28, 0.22) 0%, rgba(38, 9, 13, 0) 68%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.95s ease;
+    }
+
+    .battle-loading-screen.active {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .battle-loading-screen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .swords-stage {
+      width: min(740px, 92vw);
+      height: min(280px, 34.7vw);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .crossed-swords-svg {
+      width: min(295px, 66vw);
+      height: auto;
+      overflow: visible;
+      display: block;
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55));
+    }
+
+    .sword-left-group {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: swordClashLeft 2.4s ease-in-out infinite;
+    }
+
+    .sword-right-group {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: swordClashRight 2.4s ease-in-out infinite;
+    }
+
+    @keyframes swordClashLeft {
+      0%, 100% {
+        transform: rotate(0deg) translateY(0px);
+      }
+      50% {
+        transform: rotate(-3.5deg) translateY(-4px);
+      }
+    }
+
+    @keyframes swordClashRight {
+      0%, 100% {
+        transform: rotate(0deg) translateY(0px);
+      }
+      50% {
+        transform: rotate(3.5deg) translateY(-4px);
+      }
+    }
+
+    .battle-spark {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: battleSparkPulse 1.8s ease-in-out infinite;
+    }
+
+    .battle-spark-delay {
+      animation-delay: 0.9s;
+    }
+
+    @keyframes battleSparkPulse {
+      0%, 100% {
+        transform: scale(0.75);
+        opacity: 0.55;
+      }
+      50% {
+        transform: scale(1.22);
+        opacity: 1;
+      }
+    }
+
+    /* ============================================================
+       CENA DO MAGO AZUL (RECEPTIVO E SÉRIO, APÓS ESPADAS CRUZADAS)
+       ============================================================ */
+    .blue-wizard-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 22;
+      display: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.95s ease;
+      background-color: var(--bg-main);
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+    }
+
+    .blue-wizard-scene.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .blue-wizard-scene.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ----- Selo explicativo ao lado do mago (círculo branco com ícone e valor ilustrativo) ----- */
+    .blue-wizard-stage {
+      --wiz-w: clamp(299px, 44.2vw, 507px);
+      --pb: clamp(50px, calc(19vh - 60px), 115px);
+      --bf: clamp(30px, min(7.1vw, 12vh), 100px);   /* ícone ~500% do original no computador, escalonado em telas menores */
+      --bw: calc(var(--bf) * 5.3);                   /* largura estimada do retângulo (maior caso: moeda + 1000) */
+      --bh: calc(var(--bf) * 2.6);                   /* altura do retângulo */
+      --gap: 3vw;
+      --hud: 230px;   /* altura reservada à caixa de fala + botão */
+      padding-bottom: var(--pb);
+    }
+
+    .blue-wizard-wrap {
+      width: var(--wiz-w);
+      transition: opacity 0.95s ease, transform 0.9s ease;
+    }
+
+    .blue-wizard-stage.with-badge .blue-wizard-wrap {
+      transform: translateX(calc((var(--bw) + var(--gap)) / -2));
+    }
+
+    .learn-badge {
+      position: absolute;
+      left: 50%;
+      top: max(8px, calc((100% - var(--hud)) / 2 - var(--bh) / 2));   /* centralizado na área acima da caixa de fala */
+      width: max-content;                                             /* o retângulo se ajusta ao ícone + número */
+      padding: 0.5em 0.65em;
+      border-radius: 0.5em;
+      background: #ffffff;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 0 0.04em rgba(250, 204, 21, 0.9), 0 0 60px rgba(250, 204, 21, 0.25);
+      font-size: var(--bf);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateX(calc((var(--wiz-w) + var(--gap) - var(--bw)) / 2)) scale(0.85);
+      transform-origin: left center;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+      pointer-events: none;
+      --f1: #f97316;
+      --f2: #fde047;
+    }
+
+    .learn-badge.visible {
+      opacity: 1;
+      transform: translateX(calc((var(--wiz-w) + var(--gap) - var(--bw)) / 2)) scale(1);
+    }
+
+    .learn-badge-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25em;
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      font-size: 1em;
+      line-height: 1;
+      color: #131a2c;
+      transition: opacity 0.25s ease;
+    }
+
+    .learn-badge-content.swap {
+      opacity: 0;
+    }
+
+    .learn-badge-content svg {
+      width: 1.5em;
+      height: 1.5em;
+      flex: none;
+      overflow: visible;
+    }
+
+    @media (max-width: 600px) {
+      .blue-wizard-stage.with-badge {
+        --wiz-w: 56vw;
+        --gap: 0px;
+        --hud: 245px;
+        --bf: 28px;
+      }
+
+      .learn-badge {
+        top: calc(100% - var(--hud) - var(--bh) - 8px);   /* encosta logo acima da caixa de fala, ao lado do mago */
+      }
+    }
+
+    .blue-wizard-stage.hidden-character {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .blue-wizard-svg .blue-eye-group {
+      transform-origin: 200px 158px;
+      animation: blueWizardIdleBlink 3s ease-in-out infinite;
+    }
+
+    @keyframes blueWizardIdleBlink {
+      0%, 84%, 100% {
+        transform: scaleY(1);
+      }
+      89% {
+        transform: scaleY(0.08);
+      }
+      94% {
+        transform: scaleY(1);
+      }
+    }
+
+    .blue-wizard-mouth {
+      transform-box: fill-box;
+      transform-origin: center 35%;
+    }
+
+    .blue-wizard-mouth.talking {
+      animation: blueWizardTalk 0.75s ease-in-out infinite;
+    }
+
+    @keyframes blueWizardTalk {
+      0%, 100% {
+        transform: translateY(0px) scaleY(1) scaleX(1);
+      }
+      22% {
+        transform: translateY(1.1px) scaleY(1.65) scaleX(0.96);
+      }
+      45% {
+        transform: translateY(0.15px) scaleY(1.08) scaleX(1);
+      }
+      68% {
+        transform: translateY(0.95px) scaleY(1.45) scaleX(0.97);
+      }
+      86% {
+        transform: translateY(0.1px) scaleY(1.04) scaleX(1);
+      }
+    }
+
+    .blue-wizard-svg .star-twinkle-1 {
+      animation: twinkleGold 3s ease-in-out infinite;
+    }
+
+    .blue-wizard-svg .star-twinkle-2 {
+      animation: twinkleGold 3s ease-in-out infinite 1s;
+    }
+
+    .blue-wizard-svg .star-twinkle-3 {
+      animation: twinkleGold 3s ease-in-out infinite 2s;
+    }
+
+    .blue-wizard-dialogue-text {
+      color: #f8fafc;
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(0.95rem, 2.2vw, 1.12rem);
+      line-height: 1.52;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      text-align: justify;
+      text-justify: inter-word;
+    }
+
+    .blue-wizard-dialogue-text.mission-question {
+      text-align: center;
+      font-size: clamp(1.05rem, 2.5vw, 1.32rem);
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       SELETOR DE POSIÇÃO NO REINO DE PINDORAMA
+       ============================================================ */
+    .career-selection-panel {
+      position: fixed;
+      inset: 0;
+      z-index: 24;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 3vw, 32px) clamp(12px, 3vw, 24px);
+      background-color: var(--bg-main);
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.95s ease;
+      overflow-y: auto;
+    }
+
+    .career-selection-panel.active {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .career-selection-panel.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .career-selection-inner {
+      width: min(680px, 94vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .career-prompt-heading {
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+      font-size: 20px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: var(--text-accent);
+      text-align: center;
+      max-width: 620px;
+    }
+
+    .career-columns {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .career-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .career-option-btn {
+      width: 300px;
+      height: 50px;
+      padding: 0 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      background: rgba(15, 20, 32, 0.92);
+      border: 2px solid rgba(148, 163, 184, 0.28);
+      border-radius: 14px;
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(6px);
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .career-option-btn:hover {
+      background: #37425b;
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .career-option-btn.selected {
+      background: #37425b;
+      border-color: rgba(250, 204, 21, 0.55);
+    }
+
+    .career-feedback-text {
+      width: min(624px, 100%);
+      font-family: "Fredoka", "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(0.95rem, 2.1vw, 1.08rem);
+      line-height: 1.5;
+      font-weight: 500;
+      color: var(--text-accent);
+      text-align: center;
+      min-height: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .career-advance-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    @media (max-width: 660px) {
+      .career-columns {
+        gap: 12px;
+      }
+
+      .career-option-btn {
+        width: min(300px, 88vw);
+        height: 48px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .notice-screen {
+        background-color: #1b2130;
+        background-image: none;
+      }
+
+      .notice-screen .notice-bg-svg,
+      .notice-screen .notice-particles-layer {
+        display: none;
+      }
+
+      .notice-hud {
+        width: 92vw;
+        max-height: calc(100dvh - 24px);
+        gap: 8px;
+      }
+
+      .attention-header {
+        width: min(190px, 48vw);
+      }
+
+      .notice-box {
+        max-height: calc(100dvh - 145px);
+        overflow-y: auto;
+        padding: 13px 15px;
+      }
+
+      .notice-paragraph {
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+
+      .logo-stage {
+        width: 96vw;
+        transform: translateY(10px);
+      }
+
+      .swords-stage {
+        width: 96vw;
+        height: min(230px, 36.3vw);
+        transform: translateY(10px);
+      }
+
+      .crossed-swords-svg {
+        width: min(215px, 56vw);
+      }
+
+      .loading-box {
+        margin-top: 44px;
+        width: min(155px, 48vw);
+        gap: 5px;
+      }
+
+      .loading-label {
+        font-size: clamp(0.72rem, 2.4vw, 0.84rem);
+      }
+
+      .potion-bar-frame {
+        height: 14px;
+      }
+
+      .characters-stage,
+      .king-stage,
+      .queen-stage,
+      .blue-wizard-stage {
+        padding-bottom: clamp(72px, calc(22vh - 60px), 115px);
+        --pb: clamp(72px, calc(22vh - 60px), 115px);
+      }
+
+      .dark-wizard-wrap {
+        width: clamp(286px, 80.6vw, 377px);
+      }
+
+      .blue-wizard-stage {
+        --wiz-w: clamp(286px, 80.6vw, 377px);
+      }
+
+      .king-wrap,
+      .queen-wrap {
+        width: clamp(312px, 87.8vw, 411px);
+      }
+
+      .dialogue-hud {
+        width: 94vw;
+        bottom: 16px;
+        gap: 10px;
+      }
+
+      .king-dialogue-text {
+        font-size: clamp(0.96rem, 3.6vw, 1.12rem);
+        line-height: 1.46;
+      }
+
+      .queen-dialogue-text {
+        font-size: clamp(0.92rem, 3.6vw, 1.06rem);
+        line-height: 1.46;
+      }
+
+      .blue-wizard-dialogue-text {
+        font-size: clamp(0.9rem, 3.5vw, 1.04rem);
+        line-height: 1.46;
+      }
+
+      .advance-btn {
+        width: auto;
+        min-width: 140px;
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .attention-letter,
+      .svg-letter,
+      .wizard-head,
+      .eye-group,
+      .wizard-mouth,
+      .star-twinkle-1,
+      .star-twinkle-2,
+      .star-twinkle-3,
+      .svg-particle,
+      .loading-label,
+      .potion-fill::after,
+      .wizard-body,
+      .dark-eye-group,
+      .dark-wizard-mouth,
+      .staff-group,
+      .orb-glow,
+      .particle-1,
+      .particle-2,
+      .particle-3,
+      .floor-shadow,
+      .king-body,
+      .king-eye-group,
+      .king-mouth,
+      .scepter-group,
+      .king-particle-1,
+      .king-particle-2,
+      .king-particle-3,
+      .king-particle-4,
+      .queen-body,
+      .queen-eye-group,
+      .queen-mouth,
+      .wand-scepter-group,
+      .queen-particle-1,
+      .queen-particle-2,
+      .queen-particle-3,
+      .queen-particle-4,
+      .sword-left-group,
+      .sword-right-group,
+      .battle-spark,
+      .blue-eye-group,
+      .blue-wizard-mouth {
+        animation: none;
+      }
+    }
+
+    /* ===== Ajustes de acessibilidade e responsividade ===== */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--text-accent);
+      outline-offset: 3px;
+    }
+
+    .advance-btn.ready:disabled,
+    .career-option-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .advance-btn.ready:disabled {
+      transform: none;
+      box-shadow: 0 5px 0 var(--btn-yellow-shadow);
+    }
+
+    /* Anel de foco branco: o amarelo some em cima do botão amarelo */
+    .acknowledge-btn:focus-visible,
+    .advance-btn:focus-visible {
+      outline: none;   /* foco automático (após o texto) não desenha anel para quem usa mouse/toque */
+    }
+
+    body.using-tab .acknowledge-btn:focus-visible,
+    body.using-tab .advance-btn:focus-visible {
+      outline: 3px solid #ffffff;   /* anel só aparece quando a pessoa navega com a tecla Tab */
+      outline-offset: 3px;
+    }
+
+    .dialogue-box,
+    .notice-box {
+      cursor: pointer;
+    }
+
+    .dialogue-hud {
+      bottom: calc(clamp(18px, 4vh, 36px) + env(safe-area-inset-bottom, 0px));
+    }
+
+    @media (max-width: 600px) {
+      .dialogue-hud {
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      }
+
+      .notice-paragraph {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="jqGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef08a"/><stop offset=".5" stop-color="#facc15"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+    </defs>
+    <symbol id="jq-flame" viewBox="0 0 48 48"><g stroke="#0b1020" stroke-width="3" stroke-linejoin="round"><path d="M24 4 Q28 14 36 22 Q42 30 38 37 Q34 45 24 45 Q14 45 10 37 Q6 29 14 20 Q16 28 20 28 Q18 16 24 4 Z" fill="var(--f1)"/><path d="M24 25 Q30 31 31 36 Q31 42 24 42 Q17 42 17 36 Q17 31 24 25 Z" fill="var(--f2)" stroke-width="2"/></g></symbol>
+    <symbol id="jq-coin" viewBox="0 0 48 48"><g stroke="#0b1020" stroke-width="3" stroke-linejoin="round"><circle cx="24" cy="24" r="20" fill="url(#jqGold)"/><circle cx="24" cy="24" r="14.5" fill="none" stroke="#b45309" stroke-width="2"/><path d="M15.5 30 L16.5 19 L21 23.5 L24 16 L27 23.5 L31.5 19 L32.5 30 Z" fill="#fde047" stroke-width="2.2"/></g></symbol>
+    <symbol id="jq-brain" viewBox="0 0 48 48"><g stroke="#0b1020" stroke-width="3" stroke-linejoin="round"><path d="M24 8 C18 4 8 8 9 17 C4 20 5 29 11 31 C10 38 18 42 24 38 Z" fill="#ff99b7"/><path d="M24 8 C30 4 40 8 39 17 C44 20 43 29 37 31 C38 38 30 42 24 38 Z" fill="#f3749c"/><path d="M27 11 L17 27 H23 L21 39 L32 22 H26 Z" fill="#fed300" stroke-width="2.4"/></g></symbol>
+  </svg>
+  <!-- ============================================================
+       TELA DE AVISO: AMBIENTAÇÃO DE PEDRA E ARDÓSIA + CAIXA DE AVISO
+       ============================================================ -->
+  <section class="notice-screen" id="noticeScreen" aria-label="Aviso e orientação inicial">
+    <svg
+      class="notice-bg-svg"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="xMidYMid slice"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="noticeWallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#171d2b" />
+          <stop offset="65%" stop-color="#1e2536" />
+          <stop offset="100%" stop-color="#181e2c" />
+        </linearGradient>
+
+        <linearGradient id="noticeFloorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#141924" />
+          <stop offset="30%" stop-color="#1b2230" />
+          <stop offset="100%" stop-color="#11151f" />
+        </linearGradient>
+
+        <linearGradient id="noticePillarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#151a26" />
+          <stop offset="50%" stop-color="#222a3d" />
+          <stop offset="100%" stop-color="#131823" />
+        </linearGradient>
+      </defs>
+
+      <rect x="0" y="0" width="1440" height="630" fill="url(#noticeWallGrad)" />
+
+      <g fill="#232b3e" opacity="0.45">
+        <rect x="110" y="140" width="96" height="42" rx="4" />
+        <rect x="216" y="140" width="74" height="42" rx="4" />
+        <rect x="150" y="190" width="108" height="42" rx="4" />
+        <rect x="120" y="242" width="84" height="38" rx="4" />
+
+        <rect x="1140" y="160" width="104" height="42" rx="4" />
+        <rect x="1254" y="160" width="78" height="42" rx="4" />
+        <rect x="1180" y="210" width="96" height="42" rx="4" />
+        <rect x="1210" y="262" width="88" height="38" rx="4" />
+
+        <rect x="440" y="110" width="88" height="36" rx="4" />
+        <rect x="538" y="110" width="72" height="36" rx="4" />
+        <rect x="830" y="110" width="76" height="36" rx="4" />
+        <rect x="916" y="125" width="94" height="36" rx="4" />
+      </g>
+
+      <g>
+        <path
+          d="M 275 630 L 275 310 Q 275 205 380 180 Q 485 205 485 310 L 485 630 Z"
+          fill="#141925"
+          stroke="#262f44"
+          stroke-width="6"
+        />
+        <path
+          d="M 305 520 L 305 318 Q 305 235 380 214 Q 455 235 455 318 L 455 520 Z"
+          fill="#101520"
+        />
+        <line x1="380" y1="214" x2="380" y2="520" stroke="#1d2436" stroke-width="5" />
+        <line x1="305" y1="365" x2="455" y2="365" stroke="#1d2436" stroke-width="5" />
+
+        <path
+          d="M 955 630 L 955 310 Q 955 205 1060 180 Q 1165 205 1165 310 L 1165 630 Z"
+          fill="#141925"
+          stroke="#262f44"
+          stroke-width="6"
+        />
+        <path
+          d="M 985 520 L 985 318 Q 985 235 1060 214 Q 1135 235 1135 318 L 1135 520 Z"
+          fill="#101520"
+        />
+        <line x1="1060" y1="214" x2="1060" y2="520" stroke="#1d2436" stroke-width="5" />
+        <line x1="985" y1="365" x2="1135" y2="365" stroke="#1d2436" stroke-width="5" />
+      </g>
+
+      <g>
+        <rect x="48" y="0" width="92" height="630" fill="url(#noticePillarGrad)" />
+        <rect x="36" y="602" width="116" height="28" rx="4" fill="#262f45" />
+        <rect x="36" y="76" width="116" height="24" rx="4" fill="#262f45" />
+
+        <rect x="1300" y="0" width="92" height="630" fill="url(#noticePillarGrad)" />
+        <rect x="1288" y="602" width="116" height="28" rx="4" fill="#262f45" />
+        <rect x="1288" y="76" width="116" height="24" rx="4" fill="#262f45" />
+      </g>
+
+      <rect x="0" y="616" width="1440" height="18" fill="#242c40" />
+      <rect x="0" y="630" width="1440" height="270" fill="url(#noticeFloorGrad)" />
+
+      <g stroke="#222a3c" stroke-width="2" opacity="0.6">
+        <line x1="0" y1="688" x2="1440" y2="688" />
+        <line x1="0" y1="762" x2="1440" y2="762" />
+        <line x1="0" y1="846" x2="1440" y2="846" />
+
+        <line x1="360" y1="630" x2="220" y2="900" />
+        <line x1="580" y1="630" x2="510" y2="900" />
+        <line x1="860" y1="630" x2="930" y2="900" />
+        <line x1="1080" y1="630" x2="1220" y2="900" />
+      </g>
+    </svg>
+
+    <svg
+      class="notice-particles-layer"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="xMidYMid slice"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient id="noticeParticleGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fef08a" stop-opacity="1" />
+          <stop offset="60%" stop-color="#facc15" stop-opacity="0.95" />
+          <stop offset="100%" stop-color="#eab308" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <circle class="svg-particle" cx="545" cy="118" r="4.5" fill="url(#noticeParticleGlow)" style="--dx: -12px; --dy: -18px; --dur: 4.1s; --delay: 0s;" />
+      <rect class="svg-particle" x="595" cy="84" width="5" height="5" rx="1.5" fill="#fde047" style="--dx: 10px; --dy: -20px; --dur: 3.8s; --delay: 0.6s;" />
+      <circle class="svg-particle" cx="685" cy="72" r="5" fill="url(#noticeParticleGlow)" style="--dx: 12px; --dy: -16px; --dur: 4.4s; --delay: 1.2s;" />
+      <circle class="svg-particle" cx="775" cy="76" r="4.5" fill="url(#noticeParticleGlow)" style="--dx: -10px; --dy: -18px; --dur: 4.0s; --delay: 1.7s;" />
+      <rect class="svg-particle" x="850" cy="88" width="5" height="5" rx="1.5" fill="#fde047" style="--dx: 14px; --dy: -16px; --dur: 4.2s; --delay: 0.9s;" />
+      <circle class="svg-particle" cx="905" cy="122" r="4.5" fill="url(#noticeParticleGlow)" style="--dx: 12px; --dy: -18px; --dur: 3.9s; --delay: 2.1s;" />
+
+      <circle class="svg-particle" cx="395" cy="285" r="5" fill="url(#noticeParticleGlow)" style="--dx: -12px; --dy: -20px; --dur: 4.5s; --delay: 0.3s;" />
+      <rect class="svg-particle" x="435" cy="545" width="5.5" height="5.5" rx="1.5" fill="#fde047" style="--dx: 12px; --dy: -16px; --dur: 4.1s; --delay: 1.4s;" />
+      <circle class="svg-particle" cx="545" cy="675" r="4.8" fill="url(#noticeParticleGlow)" style="--dx: -10px; --dy: -18px; --dur: 4.3s; --delay: 2.3s;" />
+      <circle class="svg-particle" cx="685" cy="240" r="4.2" fill="url(#noticeParticleGlow)" style="--dx: 10px; --dy: -16px; --dur: 3.8s; --delay: 1.9s;" />
+      <rect class="svg-particle" x="765" cy="710" width="5" height="5" rx="1.5" fill="#fde047" style="--dx: 14px; --dy: -18px; --dur: 4.6s; --delay: 0.8s;" />
+      <circle class="svg-particle" cx="910" cy="680" r="5" fill="url(#noticeParticleGlow)" style="--dx: 12px; --dy: -16px; --dur: 4.2s; --delay: 1.5s;" />
+      <circle class="svg-particle" cx="1015" cy="520" r="4.5" fill="url(#noticeParticleGlow)" style="--dx: 12px; --dy: -20px; --dur: 4.0s; --delay: 2.6s;" />
+      <rect class="svg-particle" x="1040" cy="295" width="5" height="5" rx="1.5" fill="#fde047" style="--dx: -12px; --dy: -18px; --dur: 4.4s; --delay: 1.1s;" />
+    </svg>
+
+    <div class="notice-hud" id="noticeHud">
+      <div class="attention-header" aria-label="Aviso">
+        <svg class="attention-svg" viewBox="0 0 360 95" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <text class="attention-word" y="48">
+            <tspan class="attention-letter" x="58" style="--i: 0; --tilt: -1;">A</tspan>
+            <tspan class="attention-letter" x="112" style="--i: 1; --tilt: 1;">V</tspan>
+            <tspan class="attention-letter" x="164" style="--i: 2; --tilt: -1;">I</tspan>
+            <tspan class="attention-letter" x="195" style="--i: 3; --tilt: 1;">S</tspan>
+            <tspan class="attention-letter" x="242" style="--i: 4; --tilt: -1;">O</tspan>
+          </text>
+        </svg>
+      </div>
+
+      <div class="notice-box" id="noticeBox" role="region" aria-label="Aviso e orientação ao usuário">
+        <div id="noticeContent"></div>
+      </div>
+
+      <button type="button" class="acknowledge-btn" id="acknowledgeBtn">
+        ESTOU CIENTE E QUERO CONTINUAR
+      </button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       TELA SPLASH SCREEN (LOGOMARCA + CARREGANDO)
+       ============================================================ -->
+  <main class="splash-screen" id="splashScreen">
+    <header class="logo-stage" aria-label="Juridiquiz">
+      <svg
+        class="unified-logo-svg"
+        viewBox="0 0 820 310"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="hatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#2563eb" />
+            <stop offset="60%" stop-color="#1e40af" />
+            <stop offset="100%" stop-color="#172554" />
+          </linearGradient>
+
+          <radialGradient id="particleGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fef08a" stop-opacity="1" />
+            <stop offset="60%" stop-color="#facc15" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#eab308" stop-opacity="0" />
+          </radialGradient>
+
+          <polygon
+            id="tiny-star"
+            points="0,-6 1.8,-1.8 6,0 1.8,1.8 0,6 -1.8,1.8 -6,0 -1.8,-1.8"
+            fill="#facc15"
+          />
+        </defs>
+
+        <g transform="translate(215, 0)">
+          <g class="wizard-head">
+            <path d="M155 145 Q142 195 152 230 L248 230 Q258 195 245 145 Z" fill="#cbd5e1" />
+            <rect x="168" y="128" width="64" height="68" rx="28" fill="#e2b49a" />
+            <circle cx="166" cy="162" r="7" fill="#d4a083" />
+            <circle cx="234" cy="162" r="7" fill="#d4a083" />
+
+            <g class="eye-group">
+              <ellipse cx="185" cy="158" rx="6" ry="4" fill="#ffffff" />
+              <circle cx="186" cy="158" r="2.8" fill="#1e293b" />
+              <path d="M178 155 L192 156" stroke="#c68e70" stroke-width="3" stroke-linecap="round" />
+
+              <ellipse cx="215" cy="158" rx="6" ry="4" fill="#ffffff" />
+              <circle cx="214" cy="158" r="2.8" fill="#1e293b" />
+              <path d="M208 156 L222 155" stroke="#c68e70" stroke-width="3" stroke-linecap="round" />
+            </g>
+
+            <path d="M174 148 L194 153" stroke="#94a3b8" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M226 148 L206 153" stroke="#94a3b8" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M198 148 L198 154 M202 148 L202 154" stroke="#b87d60" stroke-width="1.5" stroke-linecap="round" />
+
+            <path
+              d="M200 156 L197 170 L203 171"
+              fill="none"
+              stroke="#b87d60"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <path
+              d="M168 172 Q165 225 200 265 Q235 225 232 172 Q215 185 200 185 Q185 185 168 172 Z"
+              fill="#f1f5f9"
+            />
+            <path
+              d="M185 195 Q190 230 200 255 M215 195 Q210 230 200 255"
+              fill="none"
+              stroke="#cbd5e1"
+              stroke-width="2"
+            />
+
+            <path
+              d="M178 182 Q190 174 200 177 Q210 174 222 182 Q212 186 200 181 Q188 186 178 182 Z"
+              fill="#e2e8f0"
+            />
+
+            <path
+              class="wizard-mouth"
+              id="wizardMouth"
+              d="M192 185 Q200 183 208 185"
+              fill="none"
+              stroke="#7c4d3b"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            />
+
+            <g>
+              <ellipse cx="200" cy="134" rx="78" ry="16" fill="#172554" />
+              <ellipse cx="200" cy="132" rx="76" ry="14" fill="#1e40af" />
+              <path d="M148 132 L188 45 Q196 32 215 48 L242 72 L222 72 L252 132 Z" fill="url(#hatGrad)" />
+              <path d="M151 124 Q200 134 249 124 L251 131 Q200 141 149 131 Z" fill="#eab308" />
+
+              <use href="#tiny-star" x="195" y="65" class="star-twinkle-2" transform="scale(0.85)" />
+              <use href="#tiny-star" x="178" y="95" class="star-twinkle-1" transform="scale(1)" />
+              <use href="#tiny-star" x="215" y="102" class="star-twinkle-3" transform="scale(0.9)" />
+              <use href="#tiny-star" x="196" y="114" class="star-twinkle-1" transform="scale(0.75)" />
+            </g>
+          </g>
+        </g>
+
+        <text class="svg-word-juridi" y="176">
+          <tspan class="svg-letter" x="128" style="--i: 0; --tilt: -1;">J</tspan>
+          <tspan class="svg-letter" x="163" style="--i: 1; --tilt: 1;">U</tspan>
+          <tspan class="svg-letter" x="212" style="--i: 2; --tilt: -1;">R</tspan>
+          <tspan class="svg-letter" x="260" style="--i: 3; --tilt: 1;">I</tspan>
+          <tspan class="svg-letter" x="285" style="--i: 4; --tilt: -1;">D</tspan>
+          <tspan class="svg-letter" x="331" style="--i: 5; --tilt: 1;">I</tspan>
+        </text>
+
+        <text class="svg-word-quiz" y="176">
+          <tspan class="svg-letter" x="478" style="--i: 6; --tilt: -1;">Q</tspan>
+          <tspan class="svg-letter" x="532" style="--i: 7; --tilt: 1;">U</tspan>
+          <tspan class="svg-letter" x="580" style="--i: 8; --tilt: -1;">I</tspan>
+          <tspan class="svg-letter" x="606" style="--i: 9; --tilt: 1;">Z</tspan>
+        </text>
+
+        <g>
+          <circle class="svg-particle" cx="68" cy="96" r="4.5" fill="url(#particleGlow)" style="--dx: -12px; --dy: -20px; --dur: 4.1s; --delay: 0s;" />
+          <rect class="svg-particle" x="132" y="232" width="5" height="5" rx="1.5" fill="#fde047" style="--dx: 14px; --dy: -16px; --dur: 3.8s; --delay: 0.7s;" />
+          <circle class="svg-particle" cx="210" cy="72" r="5.5" fill="url(#particleGlow)" style="--dx: 10px; --dy: -22px; --dur: 4.6s; --delay: 1.4s;" />
+          <circle class="svg-particle" cx="285" cy="245" r="4" fill="url(#particleGlow)" style="--dx: -10px; --dy: -16px; --dur: 3.9s; --delay: 2.1s;" />
+          <rect class="svg-particle" x="365" y="34" width="5.5" height="5.5" rx="1.5" fill="#fde047" style="--dx: -14px; --dy: -18px; --dur: 4.4s; --delay: 0.4s;" />
+          <circle class="svg-particle" cx="468" cy="38" r="5.5" fill="url(#particleGlow)" style="--dx: 14px; --dy: -20px; --dur: 4.3s; --delay: 1.8s;" />
+          <circle class="svg-particle" cx="415" cy="276" r="4.8" fill="url(#particleGlow)" style="--dx: 10px; --dy: -15px; --dur: 4.0s; --delay: 1.1s;" />
+          <rect class="svg-particle" x="548" y="76" width="4.5" height="4.5" rx="1.5" fill="#fde047" style="--dx: -12px; --dy: -21px; --dur: 3.7s; --delay: 2.4s;" />
+          <circle class="svg-particle" cx="605" cy="240" r="5.5" fill="url(#particleGlow)" style="--dx: 12px; --dy: -18px; --dur: 4.5s; --delay: 0.9s;" />
+          <circle class="svg-particle" cx="695" cy="92" r="4.8" fill="url(#particleGlow)" style="--dx: 12px; --dy: -19px; --dur: 4.2s; --delay: 1.6s;" />
+          <rect class="svg-particle" x="742" y="222" width="4.5" height="4.5" rx="1.5" fill="#fde047" style="--dx: -10px; --dy: -16px; --dur: 3.6s; --delay: 2.8s;" />
+          <circle class="svg-particle" cx="98" cy="166" r="4" fill="url(#particleGlow)" style="--dx: -14px; --dy: -14px; --dur: 4.7s; --delay: 3.1s;" />
+        </g>
+      </svg>
+    </header>
+
+    <section class="loading-box" aria-label="Carregando o jogo">
+      <p class="loading-label">Carregando...</p>
+      <div class="potion-bar-frame" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <div class="potion-fill" id="potionFill"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       CENAS DO FEITICEIRO NO CASTELO
+       ============================================================ -->
+  <section class="castle-scene" id="castleScene" aria-label="Interior do castelo">
+    <svg
+      class="castle-bg-svg"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="xMidYMid slice"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="castleWallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#171d2b" />
+          <stop offset="65%" stop-color="#1e2536" />
+          <stop offset="100%" stop-color="#181e2c" />
+        </linearGradient>
+
+        <linearGradient id="castleFloorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#141924" />
+          <stop offset="30%" stop-color="#1b2230" />
+          <stop offset="100%" stop-color="#11151f" />
+        </linearGradient>
+
+        <linearGradient id="pillarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#151a26" />
+          <stop offset="50%" stop-color="#222a3d" />
+          <stop offset="100%" stop-color="#131823" />
+        </linearGradient>
+      </defs>
+
+      <rect x="0" y="0" width="1440" height="630" fill="url(#castleWallGrad)" />
+
+      <g fill="#232b3e" opacity="0.45">
+        <rect x="110" y="140" width="96" height="42" rx="4" />
+        <rect x="216" y="140" width="74" height="42" rx="4" />
+        <rect x="150" y="190" width="108" height="42" rx="4" />
+
+        <rect x="1140" y="160" width="104" height="42" rx="4" />
+        <rect x="1254" y="160" width="78" height="42" rx="4" />
+        <rect x="1180" y="210" width="96" height="42" rx="4" />
+
+        <rect x="440" y="110" width="88" height="36" rx="4" />
+        <rect x="910" y="125" width="94" height="36" rx="4" />
+      </g>
+
+      <g>
+        <path
+          d="M 280 630 L 280 310 Q 280 205 385 180 Q 490 205 490 310 L 490 630 Z"
+          fill="#141925"
+          stroke="#262f44"
+          stroke-width="6"
+        />
+        <path
+          d="M 310 520 L 310 318 Q 310 235 385 214 Q 460 235 460 318 L 460 520 Z"
+          fill="#101520"
+        />
+        <line x1="385" y1="214" x2="385" y2="520" stroke="#1d2436" stroke-width="5" />
+        <line x1="310" y1="365" x2="460" y2="365" stroke="#1d2436" stroke-width="5" />
+
+        <path
+          d="M 950 630 L 950 310 Q 950 205 1055 180 Q 1160 205 1160 310 L 1160 630 Z"
+          fill="#141925"
+          stroke="#262f44"
+          stroke-width="6"
+        />
+        <path
+          d="M 980 520 L 980 318 Q 980 235 1055 214 Q 1130 235 1130 318 L 1130 520 Z"
+          fill="#101520"
+        />
+        <line x1="1055" y1="214" x2="1055" y2="520" stroke="#1d2436" stroke-width="5" />
+        <line x1="980" y1="365" x2="1130" y2="365" stroke="#1d2436" stroke-width="5" />
+      </g>
+
+      <g>
+        <path
+          d="M 565 630 L 565 285 Q 565 165 720 140 Q 875 165 875 285 L 875 630 Z"
+          fill="#151a27"
+          stroke="#283147"
+          stroke-width="8"
+        />
+        <path
+          d="M 590 630 L 590 295 Q 590 190 720 168 Q 850 190 850 295 L 850 630 Z"
+          fill="#241914"
+        />
+        <line x1="720" y1="168" x2="720" y2="630" stroke="#160f0c" stroke-width="5" />
+        <line x1="655" y1="186" x2="655" y2="630" stroke="#1c130f" stroke-width="3" />
+        <line x1="785" y1="186" x2="785" y2="630" stroke="#1c130f" stroke-width="3" />
+        <rect x="590" y="340" width="95" height="12" rx="3" fill="#2d3548" />
+        <rect x="590" y="485" width="95" height="12" rx="3" fill="#2d3548" />
+        <rect x="755" y="340" width="95" height="12" rx="3" fill="#2d3548" />
+        <rect x="755" y="485" width="95" height="12" rx="3" fill="#2d3548" />
+        <circle cx="696" cy="422" r="9" fill="none" stroke="#3b4459" stroke-width="4" />
+        <circle cx="744" cy="422" r="9" fill="none" stroke="#3b4459" stroke-width="4" />
+      </g>
+
+      <g>
+        <rect x="48" y="0" width="92" height="630" fill="url(#pillarGrad)" />
+        <rect x="36" y="602" width="116" height="28" rx="4" fill="#262f45" />
+        <rect x="36" y="76" width="116" height="24" rx="4" fill="#262f45" />
+
+        <rect x="1300" y="0" width="92" height="630" fill="url(#pillarGrad)" />
+        <rect x="1288" y="602" width="116" height="28" rx="4" fill="#262f45" />
+        <rect x="1288" y="76" width="116" height="24" rx="4" fill="#262f45" />
+      </g>
+
+      <rect x="0" y="616" width="1440" height="18" fill="#242c40" />
+      <rect x="0" y="630" width="1440" height="270" fill="url(#castleFloorGrad)" />
+
+      <g stroke="#222a3c" stroke-width="2" opacity="0.6">
+        <line x1="0" y1="688" x2="1440" y2="688" />
+        <line x1="0" y1="762" x2="1440" y2="762" />
+        <line x1="0" y1="846" x2="1440" y2="846" />
+
+        <line x1="360" y1="630" x2="220" y2="900" />
+        <line x1="580" y1="630" x2="510" y2="900" />
+        <line x1="860" y1="630" x2="930" y2="900" />
+        <line x1="1080" y1="630" x2="1220" y2="900" />
+      </g>
+    </svg>
+
+    <div class="characters-stage" id="charactersStage">
+      <div class="dark-wizard-wrap" id="darkWizardWrap">
+        <svg class="dark-wizard-svg" viewBox="0 0 400 450" xmlns="http://www.w3.org/2000/svg" aria-label="Feiticeiro maligno">
+          <defs>
+            <linearGradient id="robeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#58111a" />
+              <stop offset="50%" stop-color="#b91c1c" />
+              <stop offset="100%" stop-color="#450a0a" />
+            </linearGradient>
+
+            <linearGradient id="darkHatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#dc2626" />
+              <stop offset="60%" stop-color="#991b1b" />
+              <stop offset="100%" stop-color="#450a0a" />
+            </linearGradient>
+
+            <radialGradient id="orbGrad" cx="40%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#fecaca" />
+              <stop offset="35%" stop-color="#ef4444" />
+              <stop offset="80%" stop-color="#991b1b" />
+              <stop offset="100%" stop-color="#450a0a" />
+            </radialGradient>
+
+            <polygon id="dark-tiny-star" points="0,-6 1.8,-1.8 6,0 1.8,1.8 0,6 -1.8,1.8 -6,0 -1.8,-1.8" fill="#7f1d1d" />
+          </defs>
+
+          <ellipse class="floor-shadow" cx="200" cy="415" rx="75" ry="12" fill="#05070c" />
+
+          <g class="wizard-body">
+            <path d="M135 200 L105 385 L295 385 L265 200 Z" fill="#3b070c" />
+            <path d="M145 195 L115 390 L285 390 L255 195 Z" fill="url(#robeGrad)" />
+
+            <path d="M175 215 L165 390" stroke="#450a0a" stroke-width="3" stroke-linecap="round" />
+            <path d="M225 215 L235 390" stroke="#450a0a" stroke-width="3" stroke-linecap="round" />
+            <path d="M165 195 L200 245 L235 195" fill="none" stroke="#eab308" stroke-width="4" stroke-linejoin="round" />
+
+            <rect x="136" y="275" width="128" height="14" rx="4" fill="#0f172a" />
+            <rect x="190" y="272" width="20" height="20" rx="3" fill="none" stroke="#facc15" stroke-width="3" />
+
+            <use href="#dark-tiny-star" x="155" y="245" class="star-twinkle-1" />
+            <use href="#dark-tiny-star" x="242" y="240" class="star-twinkle-2" />
+            <use href="#dark-tiny-star" x="148" y="320" class="star-twinkle-3" />
+            <use href="#dark-tiny-star" x="182" y="345" class="star-twinkle-1" />
+            <use href="#dark-tiny-star" x="218" y="315" class="star-twinkle-2" />
+            <use href="#dark-tiny-star" x="252" y="355" class="star-twinkle-3" />
+            <use href="#dark-tiny-star" x="160" y="372" class="star-twinkle-2" />
+            <use href="#dark-tiny-star" x="235" y="375" class="star-twinkle-1" />
+
+            <path d="M148 202 Q115 240 140 275 L162 265 Q148 240 165 215 Z" fill="#991b1b" />
+            <circle cx="152" cy="272" r="10" fill="#e2b49a" />
+
+            <path d="M252 202 Q285 225 292 250 L272 258 Q265 235 242 215 Z" fill="#991b1b" />
+            <circle cx="285" cy="252" r="10" fill="#e2b49a" />
+
+            <path d="M155 145 Q142 195 152 230 L248 230 Q258 195 245 145 Z" fill="#111827" />
+            <rect x="168" y="128" width="64" height="68" rx="28" fill="#e2b49a" />
+            <circle cx="166" cy="162" r="7" fill="#d4a083" />
+            <circle cx="234" cy="162" r="7" fill="#d4a083" />
+
+            <g class="dark-eye-group">
+              <ellipse cx="185" cy="158" rx="6" ry="4" fill="#ffffff" />
+              <circle cx="186" cy="158" r="2.8" fill="#dc2626" />
+              <path d="M178 155 L192 156" stroke="#c68e70" stroke-width="3" stroke-linecap="round" />
+
+              <ellipse cx="215" cy="158" rx="6" ry="4" fill="#ffffff" />
+              <circle cx="214" cy="158" r="2.8" fill="#dc2626" />
+              <path d="M208 156 L222 155" stroke="#c68e70" stroke-width="3" stroke-linecap="round" />
+            </g>
+
+            <path d="M174 148 L194 153" stroke="#18181b" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M226 148 L206 153" stroke="#18181b" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M198 148 L198 154 M202 148 L202 154" stroke="#b87d60" stroke-width="1.5" stroke-linecap="round" />
+
+            <path d="M200 156 L197 170 L203 171" fill="none" stroke="#b87d60" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+
+            <path d="M168 172 Q165 225 200 265 Q235 225 232 172 Q215 185 200 185 Q185 185 168 172 Z" fill="#090d16" />
+            <path d="M185 195 Q190 230 200 255 M215 195 Q210 230 200 255" fill="none" stroke="#1f2937" stroke-width="2" />
+
+            <path d="M178 182 Q190 174 200 177 Q210 174 222 182 Q212 186 200 181 Q188 186 178 182 Z" fill="#111827" />
+            <path
+              class="dark-wizard-mouth"
+              id="darkWizardMouth"
+              d="M192 185 Q200 183 208 185"
+              fill="none"
+              stroke="#7c4d3b"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            />
+
+            <g>
+              <ellipse cx="200" cy="134" rx="78" ry="16" fill="#450a0a" />
+              <ellipse cx="200" cy="132" rx="76" ry="14" fill="#991b1b" />
+              <path d="M148 132 L188 45 Q196 32 215 48 L242 72 L222 72 L252 132 Z" fill="url(#darkHatGrad)" />
+              <path d="M151 124 Q200 134 249 124 L251 131 Q200 141 149 131 Z" fill="#eab308" />
+
+              <use href="#dark-tiny-star" x="195" y="65" class="star-twinkle-2" />
+              <use href="#dark-tiny-star" x="178" y="95" class="star-twinkle-1" />
+              <use href="#dark-tiny-star" x="215" y="102" class="star-twinkle-3" />
+              <use href="#dark-tiny-star" x="196" y="114" class="star-twinkle-1" />
+            </g>
+          </g>
+
+          <g class="staff-group">
+            <line x1="295" y1="175" x2="282" y2="395" stroke="#451a03" stroke-width="7" stroke-linecap="round" />
+            <line x1="294" y1="175" x2="281" y2="395" stroke="#78350f" stroke-width="3" stroke-linecap="round" />
+            <path d="M285 172 Q295 182 305 172" fill="none" stroke="#eab308" stroke-width="4" stroke-linecap="round" />
+            <circle class="orb-glow" cx="295" cy="155" r="22" fill="#ef4444" opacity="0.4" />
+            <circle cx="295" cy="155" r="14" fill="url(#orbGrad)" />
+            <circle class="particle-1" cx="285" cy="135" r="2.5" fill="#f87171" />
+            <circle class="particle-2" cx="305" cy="140" r="2" fill="#fca5a5" />
+            <circle class="particle-3" cx="295" cy="130" r="3" fill="#dc2626" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="dialogue-hud" id="dialogueHud">
+      <div class="dialogue-box" role="region" aria-label="Fala do feiticeiro">
+        <p class="dialogue-text" id="dialogueText"></p>
+      </div>
+      <button type="button" class="advance-btn" id="advanceBtn">CONTINUAR</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CENAS DO REI CORRUPTO
+       ============================================================ -->
+  <section class="king-scene" id="kingScene" aria-label="Salão do rei corrupto">
+    <svg
+      class="king-bg-svg"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="xMidYMid slice"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="kingWallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#131823" />
+          <stop offset="65%" stop-color="#19202f" />
+          <stop offset="100%" stop-color="#141925" />
+        </linearGradient>
+
+        <linearGradient id="kingFloorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#11151f" />
+          <stop offset="35%" stop-color="#171d2a" />
+          <stop offset="100%" stop-color="#0e121a" />
+        </linearGradient>
+
+        <linearGradient id="kingPillarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#121620" />
+          <stop offset="50%" stop-color="#1d2434" />
+          <stop offset="100%" stop-color="#10141d" />
+        </linearGradient>
+      </defs>
+
+      <rect x="0" y="0" width="1440" height="630" fill="url(#kingWallGrad)" />
+
+      <g fill="#1f2738" opacity="0.42">
+        <rect x="130" y="135" width="98" height="40" rx="4" />
+        <rect x="238" y="135" width="70" height="40" rx="4" />
+        <rect x="165" y="185" width="104" height="40" rx="4" />
+
+        <rect x="1132" y="145" width="102" height="40" rx="4" />
+        <rect x="1244" y="145" width="76" height="40" rx="4" />
+        <rect x="1165" y="195" width="98" height="40" rx="4" />
+
+        <rect x="465" y="105" width="84" height="34" rx="4" />
+        <rect x="890" y="115" width="90" height="34" rx="4" />
+      </g>
+
+      <g>
+        <path
+          d="M 270 630 L 270 300 Q 270 205 350 185 Q 430 205 430 300 L 430 630 Z"
+          fill="#111621"
+          stroke="#21293c"
+          stroke-width="6"
+        />
+        <path
+          d="M 296 510 L 296 306 Q 296 232 350 214 Q 404 232 404 306 L 404 510 Z"
+          fill="#0d111a"
+        />
+        <line x1="350" y1="214" x2="350" y2="510" stroke="#181f2f" stroke-width="5" />
+        <line x1="296" y1="355" x2="404" y2="355" stroke="#181f2f" stroke-width="5" />
+
+        <path
+          d="M 1010 630 L 1010 300 Q 1010 205 1090 185 Q 1170 205 1170 300 L 1170 630 Z"
+          fill="#111621"
+          stroke="#21293c"
+          stroke-width="6"
+        />
+        <path
+          d="M 1036 510 L 1036 306 Q 1036 232 1090 214 Q 1144 232 1144 306 L 1144 510 Z"
+          fill="#0d111a"
+        />
+        <line x1="1090" y1="214" x2="1090" y2="510" stroke="#181f2f" stroke-width="5" />
+        <line x1="1036" y1="355" x2="1144" y2="355" stroke="#181f2f" stroke-width="5" />
+      </g>
+
+      <g>
+        <rect x="48" y="0" width="92" height="630" fill="url(#kingPillarGrad)" />
+        <rect x="36" y="602" width="116" height="28" rx="4" fill="#21293d" />
+        <rect x="36" y="76" width="116" height="24" rx="4" fill="#21293d" />
+
+        <rect x="674" y="0" width="92" height="630" fill="url(#kingPillarGrad)" />
+        <rect x="662" y="602" width="116" height="28" rx="4" fill="#21293d" />
+        <rect x="662" y="76" width="116" height="24" rx="4" fill="#21293d" />
+
+        <rect x="1300" y="0" width="92" height="630" fill="url(#kingPillarGrad)" />
+        <rect x="1288" y="602" width="116" height="28" rx="4" fill="#21293d" />
+        <rect x="1288" y="76" width="116" height="24" rx="4" fill="#21293d" />
+      </g>
+
+      <rect x="0" y="616" width="1440" height="18" fill="#1e2536" />
+      <rect x="0" y="630" width="1440" height="270" fill="url(#kingFloorGrad)" />
+
+      <g stroke="#1c2333" stroke-width="2" opacity="0.55">
+        <line x1="0" y1="688" x2="1440" y2="688" />
+        <line x1="0" y1="762" x2="1440" y2="762" />
+        <line x1="0" y1="846" x2="1440" y2="846" />
+
+        <line x1="360" y1="630" x2="220" y2="900" />
+        <line x1="580" y1="630" x2="510" y2="900" />
+        <line x1="860" y1="630" x2="930" y2="900" />
+        <line x1="1080" y1="630" x2="1220" y2="900" />
+      </g>
+    </svg>
+
+    <div class="king-stage" id="kingStage">
+      <div class="king-wrap" id="kingWrap">
+        <svg class="king-svg" viewBox="0 0 400 450" xmlns="http://www.w3.org/2000/svg" aria-label="Rei corrupto">
+          <defs>
+            <linearGradient id="whiteRobeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#cbd5e1" />
+              <stop offset="50%" stop-color="#f8fafc" />
+              <stop offset="100%" stop-color="#cbd5e1" />
+            </linearGradient>
+
+            <linearGradient id="scarletCapeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#991b1b" />
+              <stop offset="50%" stop-color="#dc2626" />
+              <stop offset="100%" stop-color="#991b1b" />
+            </linearGradient>
+
+            <linearGradient id="royalGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="45%" stop-color="#eab308" />
+              <stop offset="85%" stop-color="#ca8a04" />
+              <stop offset="100%" stop-color="#854d0e" />
+            </linearGradient>
+
+            <polygon id="wine-star" points="0,-6 1.8,-1.8 6,0 1.8,1.8 0,6 -1.8,1.8 -6,0 -1.8,-1.8" fill="#6b0f1a" />
+          </defs>
+
+          <ellipse class="floor-shadow" cx="200" cy="415" rx="75" ry="12" fill="#05070c" />
+
+          <g class="king-body">
+            <path d="M132 198 L100 388 L300 388 L268 198 Z" fill="url(#scarletCapeGrad)" />
+            <path d="M101 382 L299 382 L300 388 L100 388 Z" fill="#eab308" />
+
+            <path d="M145 195 L115 390 L285 390 L255 195 Z" fill="url(#whiteRobeGrad)" />
+
+            <path d="M200 235 L200 390" stroke="#eab308" stroke-width="5" />
+            <path d="M175 225 L165 390" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M225 225 L235 390" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M116 380 L284 380 L285 390 L115 390 Z" fill="#eab308" />
+
+            <rect x="136" y="275" width="128" height="14" rx="4" fill="#ca8a04" />
+            <rect x="190" y="272" width="20" height="20" rx="3" fill="#fef08a" stroke="#854d0e" stroke-width="2.5" />
+            <circle cx="200" cy="282" r="3.5" fill="#dc2626" />
+
+            <path d="M148 202 Q115 240 140 275 L162 265 Q148 240 165 215 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" />
+            <path d="M138 269 L160 260 L163 266 L141 275 Z" fill="#eab308" />
+            <circle cx="152" cy="272" r="10" fill="#e2b49a" />
+
+            <path d="M252 202 Q285 225 292 250 L272 258 Q265 235 242 215 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" />
+            <path d="M271 252 L291 245 L293 251 L273 258 Z" fill="#eab308" />
+            <circle cx="285" cy="252" r="10" fill="#e2b49a" />
+
+            <path d="M136 196 Q155 190 186 212 L175 232 Q145 218 134 212 Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.5" />
+            <path d="M264 196 Q245 190 214 212 L225 232 Q255 218 266 212 Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.5" />
+            <path d="M136 196 Q155 190 186 212" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round" />
+            <path d="M264 196 Q245 190 214 212" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round" />
+
+            <circle cx="200" cy="218" r="12" fill="url(#royalGoldGrad)" stroke="#854d0e" stroke-width="2" />
+            <circle cx="200" cy="218" r="5" fill="#dc2626" />
+
+            <path d="M155 145 Q155 112 200 112 Q245 112 245 145 Q258 195 248 230 L152 230 Q142 195 155 145 Z" fill="#3b2314" />
+
+            <rect x="168" y="128" width="64" height="68" rx="28" fill="#e2b49a" />
+
+            <circle cx="166" cy="162" r="7" fill="#d4a083" />
+            <circle cx="234" cy="162" r="7" fill="#d4a083" />
+
+            <g class="king-eye-group">
+              <ellipse cx="185" cy="158" rx="6" ry="4" fill="#ffffff" />
+              <circle cx="186" cy="158" r="2.8" fill="#090d16" />
+              <path d="M178 155 L192 156" stroke="#c68e70" stroke-width="3" stroke-linecap="round" />
+
+              <ellipse cx="215" cy="158" rx="6" ry="4" fill="#ffffff" />
+              <circle cx="214" cy="158" r="2.8" fill="#090d16" />
+              <path d="M208 156 L222 155" stroke="#c68e70" stroke-width="3" stroke-linecap="round" />
+            </g>
+
+            <path d="M174 148 L194 153" stroke="#2c1810" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M226 148 L206 153" stroke="#2c1810" stroke-width="4.5" stroke-linecap="round" />
+            <path d="M198 148 L198 154 M202 148 L202 154" stroke="#b87d60" stroke-width="1.5" stroke-linecap="round" />
+
+            <path d="M200 156 L197 170 L203 171" fill="none" stroke="#b87d60" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+
+            <path d="M168 172 Q168 205 200 222 Q232 205 232 172 Q215 184 200 184 Q185 184 168 172 Z" fill="#3b2314" />
+            <path d="M185 190 Q192 206 200 216 M215 190 Q208 206 200 216" fill="none" stroke="#26140a" stroke-width="2" />
+
+            <path d="M178 182 Q190 174 200 177 Q210 174 222 182 Q212 186 200 181 Q188 186 178 182 Z" fill="#4a2c18" />
+
+            <path
+              class="king-mouth"
+              id="kingMouth"
+              d="M192 185 Q200 183 208 185"
+              fill="none"
+              stroke="#7c4d3b"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            />
+
+            <g>
+              <path d="M170 130 L174 96 L200 90 L226 96 L230 130 Z" fill="#7f1d1d" />
+              <path d="M164 134 L160 88 L178 108 L188 80 L200 105 L212 80 L222 108 L240 88 L236 134 Z" fill="url(#royalGoldGrad)" stroke="#854d0e" stroke-width="2" stroke-linejoin="round" />
+              <rect x="163" y="122" width="74" height="13" rx="3" fill="url(#royalGoldGrad)" stroke="#854d0e" stroke-width="2" />
+
+              <circle cx="160" cy="86" r="3.5" fill="#fef08a" stroke="#854d0e" stroke-width="1.2" />
+              <circle cx="188" cy="78" r="4" fill="#fef08a" stroke="#854d0e" stroke-width="1.2" />
+              <circle cx="212" cy="78" r="4" fill="#fef08a" stroke="#854d0e" stroke-width="1.2" />
+              <circle cx="240" cy="86" r="3.5" fill="#fef08a" stroke="#854d0e" stroke-width="1.2" />
+
+              <polygon points="200,123 205,128.5 200,134 195,128.5" fill="#dc2626" stroke="#450a0a" stroke-width="1" />
+              <circle cx="177" cy="128.5" r="3.5" fill="#dc2626" stroke="#450a0a" stroke-width="1" />
+              <circle cx="223" cy="128.5" r="3.5" fill="#dc2626" stroke="#450a0a" stroke-width="1" />
+              <circle cx="200" cy="112" r="3" fill="#dc2626" />
+
+              <polygon points="188,125 190.5,128.5 188,132 185.5,128.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.6" />
+              <polygon points="212,125 214.5,128.5 212,132 209.5,128.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.6" />
+              <polygon points="168,126 170,128.5 168,131 166,128.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.6" />
+              <polygon points="232,126 234,128.5 232,131 230,128.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.6" />
+            </g>
+          </g>
+
+          <g class="scepter-group">
+            <line x1="295" y1="175" x2="282" y2="395" stroke="#854d0e" stroke-width="7.5" stroke-linecap="round" />
+            <line x1="294.5" y1="175" x2="281.5" y2="395" stroke="url(#royalGoldGrad)" stroke-width="4.5" stroke-linecap="round" />
+
+            <rect x="288" y="210" width="11" height="5" rx="2" fill="#fef08a" stroke="#854d0e" stroke-width="1" transform="rotate(3 293 212)" />
+            <rect x="284" y="290" width="11" height="5" rx="2" fill="#fef08a" stroke="#854d0e" stroke-width="1" transform="rotate(3 289 292)" />
+
+            <path d="M281 174 Q295 186 309 174 L305 164 L295 170 L285 164 Z" fill="url(#royalGoldGrad)" stroke="#854d0e" stroke-width="1.5" stroke-linejoin="round" />
+            <circle cx="295" cy="153" r="15" fill="none" stroke="url(#royalGoldGrad)" stroke-width="4" />
+            <polygon points="295,127 299,137 295,140 291,137" fill="url(#royalGoldGrad)" stroke="#854d0e" stroke-width="1" />
+
+            <polygon points="295,143 303,153 295,163 287,153" fill="#b91c1c" stroke="#450a0a" stroke-width="1.5" />
+            <circle cx="280" cy="153" r="3" fill="#0284c7" stroke="#0f172a" stroke-width="0.8" />
+            <circle cx="310" cy="153" r="3" fill="#0284c7" stroke="#0f172a" stroke-width="0.8" />
+            <polygon points="295,167 298,170 295,173 292,170" fill="#e0f2fe" stroke="#0369a1" stroke-width="0.7" />
+          </g>
+
+          <g>
+            <use href="#wine-star" x="108" y="165" class="star-twinkle-1" transform="scale(1)" />
+            <use href="#wine-star" x="275" y="115" class="star-twinkle-2" transform="scale(0.9)" />
+            <use href="#wine-star" x="95" y="265" class="star-twinkle-3" transform="scale(1.1)" />
+            <use href="#wine-star" x="322" y="235" class="star-twinkle-1" transform="scale(0.85)" />
+            <use href="#wine-star" x="115" y="340" class="star-twinkle-2" transform="scale(0.95)" />
+            <use href="#wine-star" x="315" y="325" class="star-twinkle-3" transform="scale(1)" />
+
+            <circle class="king-particle-1" cx="118" cy="215" r="3" fill="#6b0f1a" />
+            <circle class="king-particle-2" cx="268" cy="185" r="2.5" fill="#881337" />
+            <circle class="king-particle-3" cx="102" cy="305" r="3.2" fill="#58111a" />
+            <circle class="king-particle-4" cx="318" cy="285" r="2.8" fill="#6b0f1a" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="dialogue-hud" id="kingDialogueHud">
+      <div class="dialogue-box" role="region" aria-label="Fala do rei corrupto">
+        <p class="king-dialogue-text" id="kingDialogueText"></p>
+      </div>
+      <button type="button" class="advance-btn" id="kingAdvanceBtn">CONTINUAR</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CENAS DA RAINHA
+       ============================================================ -->
+  <section class="queen-scene" id="queenScene" aria-label="Grande corredor do castelo com a rainha">
+    <svg
+      class="queen-bg-svg"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="xMidYMid slice"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="queenWallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#121722" />
+          <stop offset="65%" stop-color="#181f2e" />
+          <stop offset="100%" stop-color="#131823" />
+        </linearGradient>
+
+        <linearGradient id="queenCorridorWallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#0f131c" />
+          <stop offset="60%" stop-color="#151b28" />
+          <stop offset="100%" stop-color="#10141d" />
+        </linearGradient>
+
+        <linearGradient id="queenFloorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#10141e" />
+          <stop offset="35%" stop-color="#161c29" />
+          <stop offset="100%" stop-color="#0d1119" />
+        </linearGradient>
+
+        <linearGradient id="queenCorridorFloorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#0d111a" />
+          <stop offset="100%" stop-color="#141a26" />
+        </linearGradient>
+
+        <linearGradient id="queenPillarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#11151f" />
+          <stop offset="50%" stop-color="#1c2333" />
+          <stop offset="100%" stop-color="#0f131c" />
+        </linearGradient>
+      </defs>
+
+      <rect x="0" y="0" width="1440" height="630" fill="url(#queenWallGrad)" />
+
+      <g fill="#1e2637" opacity="0.38">
+        <rect x="85" y="135" width="90" height="38" rx="4" />
+        <rect x="185" y="135" width="68" height="38" rx="4" />
+        <rect x="120" y="182" width="100" height="38" rx="4" />
+
+        <rect x="1185" y="140" width="94" height="38" rx="4" />
+        <rect x="1288" y="140" width="72" height="38" rx="4" />
+        <rect x="1215" y="188" width="96" height="38" rx="4" />
+      </g>
+
+      <g>
+        <rect x="570" y="175" width="300" height="455" fill="#0c1018" />
+        <polygon points="360,630 570,545 870,545 1080,630" fill="url(#queenCorridorFloorGrad)" />
+        <polygon points="360,95 570,175 570,545 360,630" fill="url(#queenCorridorWallGrad)" />
+        <polygon points="1080,95 870,175 870,545 1080,630" fill="url(#queenCorridorWallGrad)" />
+        <polygon points="360,95 570,175 870,175 1080,95" fill="#131824" />
+
+        <path d="M 360 630 L 360 190 Q 720 65 1080 190 L 1080 630" fill="none" stroke="#222a3d" stroke-width="6" />
+        <path d="M 465 588 L 465 245 Q 720 148 975 245 L 975 588" fill="none" stroke="#1c2333" stroke-width="4" />
+        <path d="M 570 545 L 570 285 Q 720 220 870 285 L 870 545" fill="none" stroke="#181f2e" stroke-width="3" />
+
+        <g stroke="#1b2232" stroke-width="2" opacity="0.6">
+          <line x1="720" y1="545" x2="720" y2="630" />
+          <line x1="635" y1="545" x2="540" y2="630" />
+          <line x1="805" y1="545" x2="900" y2="630" />
+          <line x1="470" y1="586" x2="970" y2="586" />
+        </g>
+      </g>
+
+      <g>
+        <rect x="48" y="0" width="92" height="630" fill="url(#queenPillarGrad)" />
+        <rect x="36" y="602" width="116" height="28" rx="4" fill="#21293d" />
+        <rect x="36" y="76" width="116" height="24" rx="4" fill="#21293d" />
+
+        <rect x="1300" y="0" width="92" height="630" fill="url(#queenPillarGrad)" />
+        <rect x="1288" y="602" width="116" height="28" rx="4" fill="#21293d" />
+        <rect x="1288" y="76" width="116" height="24" rx="4" fill="#21293d" />
+      </g>
+
+      <rect x="0" y="616" width="1440" height="18" fill="#1e2536" />
+      <rect x="0" y="630" width="1440" height="270" fill="url(#queenFloorGrad)" />
+
+      <g stroke="#1c2333" stroke-width="2" opacity="0.55">
+        <line x1="0" y1="688" x2="1440" y2="688" />
+        <line x1="0" y1="762" x2="1440" y2="762" />
+        <line x1="0" y1="846" x2="1440" y2="846" />
+
+        <line x1="360" y1="630" x2="220" y2="900" />
+        <line x1="580" y1="630" x2="510" y2="900" />
+        <line x1="860" y1="630" x2="930" y2="900" />
+        <line x1="1080" y1="630" x2="1220" y2="900" />
+      </g>
+    </svg>
+
+    <div class="queen-stage" id="queenStage">
+      <div class="queen-wrap" id="queenWrap">
+        <svg class="queen-svg" viewBox="0 0 400 450" xmlns="http://www.w3.org/2000/svg" aria-label="Rainha">
+          <defs>
+            <linearGradient id="queenDressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#991b1b" />
+              <stop offset="50%" stop-color="#e11d48" />
+              <stop offset="100%" stop-color="#991b1b" />
+            </linearGradient>
+
+            <linearGradient id="queenSkirtGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#be123c" />
+              <stop offset="70%" stop-color="#9f1239" />
+              <stop offset="100%" stop-color="#6b0f1a" />
+            </linearGradient>
+
+            <linearGradient id="delicateGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef9c3" />
+              <stop offset="45%" stop-color="#facc15" />
+              <stop offset="85%" stop-color="#eab308" />
+              <stop offset="100%" stop-color="#a16207" />
+            </linearGradient>
+
+            <polygon id="gold-star" points="0,-6 1.8,-1.8 6,0 1.8,1.8 0,6 -1.8,1.8 -6,0 -1.8,-1.8" fill="#facc15" />
+          </defs>
+
+          <ellipse class="floor-shadow" cx="200" cy="415" rx="75" ry="12" fill="#05070c" />
+
+          <g class="queen-body">
+            <path d="M163 142 Q163 118 200 118 Q237 118 237 142 Q242 184 234 226 Q217 234 200 231 Q183 234 166 226 Q158 184 163 142 Z" fill="#090d16" />
+            <path d="M168 150 Q164 185 170 220" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" opacity="0.6" />
+            <path d="M232 150 Q236 185 230 220" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" opacity="0.6" />
+
+            <path d="M152 245 L112 390 L288 390 L248 245 Z" fill="url(#queenSkirtGrad)" />
+            <path d="M180 245 L166 390 L234 390 L220 245 Z" fill="#f8fafc" />
+            <path d="M180 245 L166 390" stroke="#e11d48" stroke-width="3" />
+            <path d="M220 245 L234 390" stroke="#e11d48" stroke-width="3" />
+            <path d="M200 250 L200 390" stroke="#eab308" stroke-width="2" stroke-dasharray="6 5" />
+
+            <path d="M158 196 L242 196 L248 250 Q200 264 152 250 Z" fill="url(#queenDressGrad)" />
+            <path d="M153 246 Q200 259 247 246 L248 254 Q200 267 152 254 Z" fill="#ffffff" />
+            <path d="M165 196 Q200 218 235 196" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M114 380 L286 380 L288 390 L112 390 Z" fill="#ffffff" />
+            <path d="M113 377 L287 377" stroke="#eab308" stroke-width="2.5" />
+
+            <path d="M158 198 Q126 232 142 272 L162 264 Q152 236 168 212 Z" fill="#be123c" />
+            <path d="M140 266 L161 258 L164 265 L143 273 Z" fill="#ffffff" />
+            <circle cx="153" cy="272" r="8.5" fill="#e8beaa" />
+
+            <path d="M242 198 Q274 222 284 252 L265 259 Q257 234 232 212 Z" fill="#be123c" />
+            <path d="M264 253 L283 246 L285 253 L266 260 Z" fill="#ffffff" />
+            <circle cx="277" cy="256" r="8.5" fill="#e8beaa" />
+
+            <g>
+              <path d="M174 196 Q200 222 226 196" fill="none" stroke="url(#delicateGoldGrad)" stroke-width="3.5" stroke-linecap="round" />
+              <polygon points="200,208 205,215 200,222 195,215" fill="#fef08a" stroke="#a16207" stroke-width="1.2" />
+              <circle cx="200" cy="215" r="2.8" fill="#e11d48" />
+              <circle cx="187" cy="208" r="2.5" fill="#38bdf8" stroke="#0369a1" stroke-width="0.6" />
+              <circle cx="213" cy="208" r="2.5" fill="#38bdf8" stroke="#0369a1" stroke-width="0.6" />
+            </g>
+
+            <rect x="191" y="182" width="18" height="16" rx="6" fill="#e8beaa" />
+            <path d="M169 130 Q200 124 231 130 Q233 162 224 178 Q212 191 200 191 Q188 191 176 178 Q167 162 169 130 Z" fill="#e8beaa" />
+
+            <circle cx="168" cy="161" r="5.5" fill="#dfa990" />
+            <circle cx="232" cy="161" r="5.5" fill="#dfa990" />
+            <circle cx="168" cy="168" r="2.2" fill="#facc15" />
+            <circle cx="232" cy="168" r="2.2" fill="#facc15" />
+
+            <path d="M175 145 L194 151" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" />
+            <path d="M225 145 L206 151" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round" />
+            <path d="M198 148 L198 153 M202 148 L202 153" stroke="#c48b72" stroke-width="1.4" stroke-linecap="round" />
+
+            <g class="queen-eye-group">
+              <ellipse cx="185" cy="157" rx="5.8" ry="3.8" fill="#ffffff" />
+              <circle cx="185.5" cy="157" r="2.9" fill="#0f172a" />
+              <circle cx="184.2" cy="155.8" r="1" fill="#ffffff" />
+              <path d="M179 155 L191 155.8" fill="none" stroke="#090d16" stroke-width="2.2" stroke-linecap="round" />
+
+              <ellipse cx="215" cy="157" rx="5.8" ry="3.8" fill="#ffffff" />
+              <circle cx="214.5" cy="157" r="2.9" fill="#0f172a" />
+              <circle cx="213.2" cy="155.8" r="1" fill="#ffffff" />
+              <path d="M209 155.8 L221 155" fill="none" stroke="#090d16" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+
+            <path d="M200 156 L198.5 166 Q200 168 202.5 167" fill="none" stroke="#c48b72" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+            <g class="queen-mouth" id="queenMouth">
+              <path d="M192 177 Q200 175.5 208 177" fill="none" stroke="#9f1239" stroke-width="2.3" stroke-linecap="round" />
+              <path d="M194 179.5 Q200 178.5 206 179.5" fill="none" stroke="#e11d48" stroke-width="1.3" stroke-linecap="round" />
+            </g>
+
+            <path d="M168 134 Q182 126 196 136 Q182 138 174 156 Q168 150 168 134 Z" fill="#090d16" />
+            <path d="M232 134 Q218 126 204 136 Q218 138 226 156 Q232 150 232 134 Z" fill="#090d16" />
+
+            <g>
+              <path d="M168 130 Q200 124 232 130 L229 138 Q200 132 171 138 Z" fill="url(#delicateGoldGrad)" stroke="#a16207" stroke-width="1.5" />
+              <path d="M170 131 L165 103 L177 119 L185 95 L193 118 L200 89 L207 118 L215 95 L223 119 L235 103 L230 131 Z" fill="url(#delicateGoldGrad)" stroke="#a16207" stroke-width="1.4" stroke-linejoin="round" />
+              <path d="M170 126 Q177 116 183 126 Q189 114 195 126 Q200 112 205 126 Q211 114 217 126 Q223 116 230 126" fill="none" stroke="#fef9c3" stroke-width="1.2" />
+
+              <polygon points="200,82 203.2,86.5 200,91 196.8,86.5" fill="#ffffff" stroke="#38bdf8" stroke-width="0.85" />
+              <polygon points="185,89 187.5,92.8 185,96.5 182.5,92.8" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.75" />
+              <polygon points="215,89 217.5,92.8 215,96.5 212.5,92.8" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.75" />
+              <polygon points="165,97 167.2,100.3 165,103.5 162.8,100.3" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.75" />
+              <polygon points="235,97 237.2,100.3 235,103.5 232.8,100.3" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.75" />
+
+              <circle cx="179" cy="132" r="1.9" fill="#ffffff" />
+              <circle cx="190" cy="130.8" r="2.1" fill="#e0f2fe" />
+              <circle cx="200" cy="130.2" r="2.4" fill="#ffffff" />
+              <circle cx="210" cy="130.8" r="2.1" fill="#e0f2fe" />
+              <circle cx="221" cy="132" r="1.9" fill="#ffffff" />
+            </g>
+          </g>
+
+          <g class="wand-scepter-group">
+            <line x1="286" y1="196" x2="277" y2="365" stroke="#a16207" stroke-width="5" stroke-linecap="round" />
+            <line x1="285.7" y1="196" x2="276.7" y2="365" stroke="url(#delicateGoldGrad)" stroke-width="2.8" stroke-linecap="round" />
+
+            <path d="M279 194 Q286 202 293 194" fill="none" stroke="url(#delicateGoldGrad)" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="286" cy="180" r="10.5" fill="none" stroke="url(#delicateGoldGrad)" stroke-width="2.5" />
+
+            <polygon points="286,166 289,174 297,177 289,180 286,188 283,180 275,177 283,174" fill="#fef08a" stroke="#a16207" stroke-width="1" />
+            <polygon points="286,173 290,177 286,181 282,177" fill="#ffffff" />
+
+            <circle cx="277" cy="368" r="3" fill="#facc15" stroke="#a16207" stroke-width="1" />
+          </g>
+
+          <g>
+            <use href="#gold-star" x="110" y="165" class="star-twinkle-1" transform="scale(1)" />
+            <use href="#gold-star" x="272" y="118" class="star-twinkle-2" transform="scale(0.9)" />
+            <use href="#gold-star" x="96" y="265" class="star-twinkle-3" transform="scale(1.1)" />
+            <use href="#gold-star" x="318" y="235" class="star-twinkle-1" transform="scale(0.85)" />
+            <use href="#gold-star" x="116" y="340" class="star-twinkle-2" transform="scale(0.95)" />
+            <use href="#gold-star" x="312" y="325" class="star-twinkle-3" transform="scale(1)" />
+
+            <circle class="queen-particle-1" cx="118" cy="215" r="3" fill="#facc15" />
+            <circle class="queen-particle-2" cx="268" cy="185" r="2.5" fill="#fef08a" />
+            <circle class="queen-particle-3" cx="102" cy="305" r="3.2" fill="#eab308" />
+            <circle class="queen-particle-4" cx="315" cy="285" r="2.8" fill="#fde047" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="dialogue-hud" id="queenDialogueHud">
+      <div class="dialogue-box" role="region" aria-label="Fala da rainha">
+        <p class="queen-dialogue-text" id="queenDialogueText"></p>
+      </div>
+      <button type="button" class="advance-btn" id="queenAdvanceBtn">CONTINUAR</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CARREGAMENTO DE BATALHA (ESPADAS CRUZADAS)
+       ============================================================ -->
+  <section class="battle-loading-screen" id="battleLoadingScreen" aria-label="Preparando a batalha">
+    <div class="swords-stage" aria-hidden="true">
+      <svg
+        class="crossed-swords-svg"
+        viewBox="0 0 320 280"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <linearGradient id="bladeLightLeft" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#f1f5f9" />
+            <stop offset="50%" stop-color="#cbd5e1" />
+            <stop offset="50.1%" stop-color="#94a3b8" />
+            <stop offset="100%" stop-color="#64748b" />
+          </linearGradient>
+
+          <linearGradient id="bladeLightRight" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#e2e8f0" />
+            <stop offset="50%" stop-color="#cbd5e1" />
+            <stop offset="50.1%" stop-color="#94a3b8" />
+            <stop offset="100%" stop-color="#475569" />
+          </linearGradient>
+
+          <linearGradient id="redGripGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#7f1d1d" />
+            <stop offset="45%" stop-color="#dc2626" />
+            <stop offset="100%" stop-color="#7f1d1d" />
+          </linearGradient>
+
+          <linearGradient id="comicGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fef08a" />
+            <stop offset="48%" stop-color="#facc15" />
+            <stop offset="100%" stop-color="#b45309" />
+          </linearGradient>
+        </defs>
+
+        <circle cx="160" cy="134" r="64" fill="#ef4444" opacity="0.16" />
+
+        <g class="sword-left-group">
+          <g transform="translate(160, 144) rotate(42)">
+            <path
+              d="M -21 32 L -25 -78 L 0 -114 L 25 -78 L 21 32 Z"
+              fill="url(#bladeLightLeft)"
+              stroke="#0b1020"
+              stroke-width="5"
+              stroke-linejoin="round"
+            />
+            <line x1="0" y1="26" x2="0" y2="-104" stroke="#475569" stroke-width="3" stroke-linecap="round" />
+
+            <polygon points="-17,-48 -4,-62 -4,-44 -17,-30" fill="#ffffff" opacity="0.72" />
+            <polygon points="-15,-20 -5,-30 -5,-21 -15,-11" fill="#ffffff" opacity="0.52" />
+            <polygon points="4,-82 16,-70 16,-58 4,-70" fill="#f8fafc" opacity="0.4" />
+
+            <rect
+              x="-44"
+              y="26"
+              width="88"
+              height="19"
+              rx="9.5"
+              fill="url(#comicGoldGrad)"
+              stroke="#0b1020"
+              stroke-width="5"
+            />
+            <circle cx="0" cy="35.5" r="5" fill="#dc2626" stroke="#0b1020" stroke-width="2.5" />
+
+            <rect
+              x="-13"
+              y="45"
+              width="26"
+              height="44"
+              rx="6"
+              fill="url(#redGripGrad)"
+              stroke="#0b1020"
+              stroke-width="5"
+            />
+            <line x1="-11" y1="59" x2="11" y2="59" stroke="#facc15" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="-11" y1="74" x2="11" y2="74" stroke="#facc15" stroke-width="3.5" stroke-linecap="round" />
+
+            <circle
+              cx="0"
+              cy="98"
+              r="14"
+              fill="url(#comicGoldGrad)"
+              stroke="#0b1020"
+              stroke-width="5"
+            />
+            <circle cx="-4" cy="94" r="3.2" fill="#fef9c3" />
+          </g>
+        </g>
+
+        <g class="sword-right-group">
+          <g transform="translate(160, 144) rotate(-42)">
+            <path
+              d="M -21 32 L -25 -78 L 0 -114 L 25 -78 L 21 32 Z"
+              fill="url(#bladeLightRight)"
+              stroke="#0b1020"
+              stroke-width="5"
+              stroke-linejoin="round"
+            />
+            <line x1="0" y1="26" x2="0" y2="-104" stroke="#475569" stroke-width="3" stroke-linecap="round" />
+
+            <polygon points="-18,-66 -4,-80 -4,-62 -18,-48" fill="#ffffff" opacity="0.78" />
+            <polygon points="-16,-36 -5,-47 -5,-38 -16,-27" fill="#ffffff" opacity="0.55" />
+            <polygon points="4,-50 17,-37 17,-25 4,-38" fill="#f8fafc" opacity="0.42" />
+
+            <rect
+              x="-44"
+              y="26"
+              width="88"
+              height="19"
+              rx="9.5"
+              fill="url(#comicGoldGrad)"
+              stroke="#0b1020"
+              stroke-width="5"
+            />
+            <circle cx="0" cy="35.5" r="5" fill="#dc2626" stroke="#0b1020" stroke-width="2.5" />
+
+            <rect
+              x="-13"
+              y="45"
+              width="26"
+              height="44"
+              rx="6"
+              fill="url(#redGripGrad)"
+              stroke="#0b1020"
+              stroke-width="5"
+            />
+            <line x1="-11" y1="59" x2="11" y2="59" stroke="#facc15" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="-11" y1="74" x2="11" y2="74" stroke="#facc15" stroke-width="3.5" stroke-linecap="round" />
+
+            <circle
+              cx="0"
+              cy="98"
+              r="14"
+              fill="url(#comicGoldGrad)"
+              stroke="#0b1020"
+              stroke-width="5"
+            />
+            <circle cx="-4" cy="94" r="3.2" fill="#fef9c3" />
+          </g>
+        </g>
+
+        <g class="battle-spark">
+          <polygon
+            points="160,84 163,92 171,95 163,98 160,106 157,98 149,95 157,92"
+            fill="#fef08a"
+            stroke="#0b1020"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </g>
+        <g class="battle-spark battle-spark-delay">
+          <polygon
+            points="160,174 162.5,180 168.5,182.5 162.5,185 160,191 157.5,185 151.5,182.5 157.5,180"
+            fill="#facc15"
+            stroke="#0b1020"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </g>
+      </svg>
+    </div>
+
+  </section>
+
+  <!-- ============================================================
+       CENA DO MAGO AZUL (RECEPTIVO E SÉRIO, APÓS ESPADAS CRUZADAS)
+       ============================================================ -->
+  <section class="blue-wizard-scene" id="blueWizardScene" aria-label="Encontro com o mago">
+    <div class="blue-wizard-stage" id="blueWizardStage">
+      <div class="learn-badge" id="learnBadge" aria-hidden="true">
+        <div class="learn-badge-content" id="learnBadgeContent"></div>
+      </div>
+      <div class="blue-wizard-wrap" id="blueWizardWrap">
+        <svg class="blue-wizard-svg" viewBox="0 0 400 450" xmlns="http://www.w3.org/2000/svg" aria-label="Mago Memorium">
+          <defs>
+            <linearGradient id="blueSceneRobeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#13387c" />
+              <stop offset="50%" stop-color="#1d4ed8" />
+              <stop offset="100%" stop-color="#102a5c" />
+            </linearGradient>
+
+            <linearGradient id="blueSceneHatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2563eb" />
+              <stop offset="60%" stop-color="#1e40af" />
+              <stop offset="100%" stop-color="#172554" />
+            </linearGradient>
+
+            <radialGradient id="blueSceneOrbGrad" cx="40%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="35%" stop-color="#7dd3fc" />
+              <stop offset="80%" stop-color="#0284c7" />
+              <stop offset="100%" stop-color="#0369a1" />
+            </radialGradient>
+
+            <polygon id="blue-scene-tiny-star" points="0,-6 1.8,-1.8 6,0 1.8,1.8 0,6 -1.8,1.8 -6,0 -1.8,-1.8" fill="#facc15" />
+          </defs>
+
+          <ellipse class="floor-shadow" cx="200" cy="415" rx="75" ry="12" fill="#05070c" />
+
+          <g class="wizard-body">
+            <path d="M135 200 L105 385 L295 385 L265 200 Z" fill="#0f234a" />
+            <path d="M145 195 L115 390 L285 390 L255 195 Z" fill="url(#blueSceneRobeGrad)" />
+
+            <path d="M175 215 L165 390" stroke="#102a5c" stroke-width="3" stroke-linecap="round" />
+            <path d="M225 215 L235 390" stroke="#102a5c" stroke-width="3" stroke-linecap="round" />
+            <path d="M165 195 L200 245 L235 195" fill="none" stroke="#eab308" stroke-width="4" stroke-linejoin="round" />
+
+            <rect x="136" y="275" width="128" height="14" rx="4" fill="#0f172a" />
+            <rect x="190" y="272" width="20" height="20" rx="3" fill="none" stroke="#facc15" stroke-width="3" />
+
+            <use href="#blue-scene-tiny-star" x="155" y="245" class="star-twinkle-1" transform="scale(0.9)" />
+            <use href="#blue-scene-tiny-star" x="242" y="240" class="star-twinkle-2" transform="scale(0.85)" />
+            <use href="#blue-scene-tiny-star" x="148" y="320" class="star-twinkle-3" transform="scale(1.1)" />
+            <use href="#blue-scene-tiny-star" x="182" y="345" class="star-twinkle-1" transform="scale(0.8)" />
+            <use href="#blue-scene-tiny-star" x="218" y="315" class="star-twinkle-2" transform="scale(1)" />
+            <use href="#blue-scene-tiny-star" x="252" y="355" class="star-twinkle-3" transform="scale(0.9)" />
+            <use href="#blue-scene-tiny-star" x="160" y="372" class="star-twinkle-2" transform="scale(0.75)" />
+            <use href="#blue-scene-tiny-star" x="235" y="375" class="star-twinkle-1" transform="scale(0.85)" />
+
+            <path d="M148 202 Q115 240 140 275 L162 265 Q148 240 165 215 Z" fill="#1e40af" />
+            <circle cx="152" cy="272" r="10" fill="#e2b49a" />
+
+            <path d="M252 202 Q285 225 292 250 L272 258 Q265 235 242 215 Z" fill="#1e40af" />
+            <circle cx="285" cy="252" r="10" fill="#e2b49a" />
+
+            <path d="M155 145 Q142 195 152 230 L248 230 Q258 195 245 145 Z" fill="#cbd5e1" />
+            <rect x="168" y="128" width="64" height="68" rx="28" fill="#e2b49a" />
+            <circle cx="166" cy="162" r="7" fill="#d4a083" />
+            <circle cx="234" cy="162" r="7" fill="#d4a083" />
+
+            <!-- Olhos com mesma animação de piscada -->
+            <g class="blue-eye-group">
+              <ellipse cx="185" cy="158" rx="6" ry="4" fill="#ffffff" />
+              <circle cx="186" cy="158" r="2.8" fill="#1e293b" />
+              <path
+                id="blueLeftEyelid"
+                d="M179 155 Q185 153.5 191 155"
+                fill="none"
+                stroke="#c68e70"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+
+              <ellipse cx="215" cy="158" rx="6" ry="4" fill="#ffffff" />
+              <circle cx="214" cy="158" r="2.8" fill="#1e293b" />
+              <path
+                id="blueRightEyelid"
+                d="M209 155 Q215 153.5 221 155"
+                fill="none"
+                stroke="#c68e70"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              />
+            </g>
+
+            <!-- Sobrancelhas (alternam entre receptivas e franzidas/sérias) -->
+            <path
+              id="blueLeftBrow"
+              d="M175 146 Q184.5 142 193.5 146.5"
+              fill="none"
+              stroke="#94a3b8"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <path
+              id="blueRightBrow"
+              d="M225 146 Q215.5 142 206.5 146.5"
+              fill="none"
+              stroke="#94a3b8"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <!-- Ruga de expressão entre as sobrancelhas (visível no modo sério) -->
+            <path
+              id="blueBrowCrease"
+              d="M198 148 L198 154 M202 148 L202 154"
+              stroke="#b87d60"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              opacity="0"
+            />
+
+            <!-- Nariz definido -->
+            <path
+              id="blueNose"
+              d="M200 156 L197.5 169 Q200 171 202.5 170"
+              fill="none"
+              stroke="#b87d60"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <!-- Barba Longa -->
+            <path d="M168 172 Q165 225 200 265 Q235 225 232 172 Q215 185 200 185 Q185 185 168 172 Z" fill="#f1f5f9" />
+            <path d="M185 195 Q190 230 200 255 M215 195 Q210 230 200 255" fill="none" stroke="#cbd5e1" stroke-width="2" />
+
+            <!-- Bigode (alterna entre receptivo e caído/sério) -->
+            <path
+              id="blueMustache"
+              d="M178 180 Q189 175 200 178 Q211 175 222 180 Q211 184 200 180 Q189 184 178 180 Z"
+              fill="#e2e8f0"
+            />
+
+            <!-- Boca (alterna entre pequeno sorriso e linha firme/séria) -->
+            <path
+              class="blue-wizard-mouth"
+              id="blueWizardMouth"
+              d="M192.5 183.5 Q200 188.5 207.5 183.5"
+              fill="none"
+              stroke="#7c4d3b"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            />
+
+            <g>
+              <ellipse cx="200" cy="134" rx="78" ry="16" fill="#172554" />
+              <ellipse cx="200" cy="132" rx="76" ry="14" fill="#1e40af" />
+              <path d="M148 132 L188 45 Q196 32 215 48 L242 72 L222 72 L252 132 Z" fill="url(#blueSceneHatGrad)" />
+              <path d="M151 124 Q200 134 249 124 L251 131 Q200 141 149 131 Z" fill="#eab308" />
+
+              <use href="#blue-scene-tiny-star" x="195" y="65" class="star-twinkle-2" transform="scale(0.85)" />
+              <use href="#blue-scene-tiny-star" x="178" y="95" class="star-twinkle-1" transform="scale(1)" />
+              <use href="#blue-scene-tiny-star" x="215" y="102" class="star-twinkle-3" transform="scale(0.9)" />
+              <use href="#blue-scene-tiny-star" x="196" y="114" class="star-twinkle-1" transform="scale(0.75)" />
+            </g>
+          </g>
+
+          <g class="staff-group">
+            <line x1="295" y1="175" x2="282" y2="395" stroke="#451a03" stroke-width="7" stroke-linecap="round" />
+            <line x1="294" y1="175" x2="281" y2="395" stroke="#78350f" stroke-width="3" stroke-linecap="round" />
+            <path d="M285 172 Q295 182 305 172" fill="none" stroke="#eab308" stroke-width="4" stroke-linecap="round" />
+            <circle class="orb-glow" cx="295" cy="155" r="22" fill="#38bdf8" opacity="0.4" />
+            <circle cx="295" cy="155" r="14" fill="url(#blueSceneOrbGrad)" />
+            <circle class="particle-1" cx="285" cy="135" r="2.5" fill="#fde047" />
+            <circle class="particle-2" cx="305" cy="140" r="2" fill="#7dd3fc" />
+            <circle class="particle-3" cx="295" cy="130" r="3" fill="#fef08a" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="dialogue-hud" id="blueWizardDialogueHud">
+      <div class="dialogue-box" role="region" aria-label="Fala do mago">
+        <p class="blue-wizard-dialogue-text" id="blueWizardDialogueText"></p>
+      </div>
+      <button type="button" class="advance-btn" id="blueWizardAdvanceBtn">CONTINUAR</button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SELETOR DE POSIÇÃO NO REINO DE PINDORAMA
+       ============================================================ -->
+  <section class="career-selection-panel" id="careerSelectionPanel" aria-label="Escolha da posição no reino de Pindorama">
+    <div class="career-selection-inner">
+      <p class="career-prompt-heading">Qual posição você deseja ocupar no reino de Pindorama?</p>
+
+      <div class="career-columns">
+        <div class="career-column" aria-label="Posições à esquerda">
+          <button type="button" class="career-option-btn" data-career="MAGISTRATURA" aria-pressed="false">MAGISTRATURA</button>
+          <button type="button" class="career-option-btn" data-career="DEFENSORIA PÚBLICA" aria-pressed="false">DEFENSORIA PÚBLICA</button>
+          <button type="button" class="career-option-btn" data-career="ADVOCACIA PRIVADA" aria-pressed="false">ADVOCACIA PRIVADA</button>
+          <button type="button" class="career-option-btn" data-career="CARTÓRIO" aria-pressed="false">CARTÓRIO</button>
+        </div>
+
+        <div class="career-column" aria-label="Posições à direita">
+          <button type="button" class="career-option-btn" data-career="MINISTÉRIO PÚBLICO" aria-pressed="false">MINISTÉRIO PÚBLICO</button>
+          <button type="button" class="career-option-btn" data-career="ADVOCACIA PÚBLICA" aria-pressed="false">ADVOCACIA PÚBLICA</button>
+          <button type="button" class="career-option-btn" data-career="POLÍCIA" aria-pressed="false">POLÍCIA</button>
+          <button type="button" class="career-option-btn" data-career="FISCAL" aria-pressed="false">FISCAL</button>
+        </div>
+      </div>
+
+      <p class="career-feedback-text" id="careerFeedbackText" aria-live="polite"></p>
+
+      <div class="career-advance-wrap">
+        <button type="button" class="advance-btn ready" id="careerAdvanceBtn">CONTINUAR</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const NOTICE_PARAGRAPHS = [
+      "O Juridiquiz foi desenvolvido para ser uma ferramenta *complementar* aos seus estudos. Nossas questões são criadas/adaptadas com cuidado e atenção humanos, devidamente cadastradas, revisadas e comentadas.",
+      "Esta plataforma não se compromete com volume e complexidade. O formato das questões prioriza a *objetividade* e a *dinamicidade*, que são vetores deste projeto. Apesar do caráter de *gamificação* do Juridiquiz, este projeto foi *desenvolvido por concurseiros*, que compreendem a seriedade do processo de preparação e os seus percalços.",
+      "Por isso, orientamos que você continue utilizando os seus materiais de base (livros, pdfs, cursos, sites tradicionais de questões e buscadores de jurisprudência, etc) e utilize o Juridiquiz de maneira complementar para revisar a jurisprudência com um pouco mais de diversão.",
+      "Nossa intenção é facilitar o processo para você. Bons estudos e se divirta no processo!"
+    ];
+
+    const DIALOGUE_MESSAGE =
+      "Está feito, majestade! O feitiço da ignorância foi lançado sobre o reino. Em poucas horas, nenhum plebeu terá a capacidade de conspirar contra o seu reinado.";
+
+    const KING_DIALOGUE_MESSAGE =
+      "Excelente! Nada melhor do que súditos burros e conformados. Agora finalmente poderemos colocar em prática tudo o que sempre planejamos para o reino.";
+
+    const QUEEN_DIALOGUE_MESSAGE =
+      "E o que vocês sempre planejaram para o reino? Corrupção, manipulação, desordem e miséria já não foram o bastante? Nosso povo já sofreu o bastante.";
+
+    const KING_RETURN_DIALOGUE_MESSAGE =
+      "Minha Rainha? Ó, minha adorada Rainha. Receio que não tenha com o que se preocupar. Eu mesmo vou garantir que, dos seus aposentos, você não escute sequer um grunhido desses ratos imundos.";
+
+    const QUEEN_RETURN_DIALOGUE_MESSAGE =
+      "Como é? Você corrompeu a segurança e a justiça do nosso reino, empobreceu os nossos súditos e agora lançou sobre eles um feitiço de redução da Capacidade de Aprendizagem. Chega, Corruptus! O seu reinado termina hoje.";
+
+    const WIZARD_RETURN_DIALOGUE_MESSAGE =
+      "Sempre muito nobre, Rainha Honesta. Você se apega à coerência quando faz jus ao seu próprio nome. Mas receio que chegou muito tarde. Não há mais nada que você possa fazer para salvar os seus súditos.";
+
+    const QUEEN_FINAL_DIALOGUE_MESSAGE =
+      "O senhor está certo, Supremo Feiticeiro. Nasci e cresci em aposentos reais, e as únicas vezes em que brandi uma espada foi para as cerimônias de Ordenação de Cavaleiro. Realmente, eu não posso fazer nada. Mas NÓS podemos!";
+
+    const BLUE_WIZARD_DIALOGUE_MESSAGE =
+      "Olá, estava ansioso para te conhecer. Suas credenciais são admiráveis! É um privilégio estar na presença de alguém tão comprometido com os seus estudos. A minha bola de cristal me mostrou um futuro formidável para você!";
+
+    const BLUE_WIZARD_INTRO_MESSAGE =
+      "Eu sou o Mago Memorium, e vou guiá-lo nessa jornada!";
+
+    const BLUE_WIZARD_WARNING_MESSAGE =
+      "Vim até você porque o reino de Pindorama está em perigo.";
+
+    const BLUE_WIZARD_LORE_MESSAGE =
+      "Como você deve saber, nosso reino sofreu muito durante o reinado do Rei Corruptus. Durante a sua gestão, pessoas terríveis ascenderam ao poder. A segurança e a justiça do reino ficaram na mão de pessoas vaidosas e desonestas.";
+
+    const BLUE_WIZARD_JUSTICE_MESSAGE =
+      "Infelizmente, o Rei Corruptus usou a Justiça do reino para enriquecer seus familiares e amigos, levando a população a um enorme sofrimento. Nosso povo tem lidado com muita insegurança e injustiça";
+
+    const BLUE_WIZARD_SPELL_MESSAGE =
+      "Para piorar a situação, o Rei Corruptus, querendo ter mais controle sobre os súditos, determinou ao seu mago real, o Supremo Feiticeiro Ignorantus, que lançasse um feitiço sobre o reino: esse feitiço cria uma energia maligna que mantém a população com uma enorme dificuldade de aprendizagem.";
+
+    const BLUE_WIZARD_REBELLION_MESSAGE =
+      "Mas novos ventos sopram do norte e tudo está prestes a mudar! Quando a Rainha Honesta soube o que o seu marido havia determinado ao feiticeiro Ignorantus, revoltou-se e, sensibilizada pelo sofrimento da população, organizou uma rebelião que resultou na queda do Rei Corruptus.";
+
+    const BLUE_WIZARD_MERIT_MESSAGE =
+      "Após assumir a direção do reino, como uma de suas primeiras medidas, a Rainha Honesta determinou que todas as funções da Justiça fossem destinadas às pessoas mais capacitadas de todo o país. E esse é o motivo pelo qual eu vim até você.";
+
+    const BLUE_WIZARD_PREPARATION_MESSAGE =
+      "O seu nome foi um dos mais citados pela Rainha Honesta, e ela está certa de que a justiça do reino estará segura contigo, independente de qual seja a função que você escolha. Fui enviado para ajudar na sua preparação para ocupar uma posição na justiça do reino.";
+
+    const BLUE_WIZARD_MISSION_QUESTION =
+      "Deseja assumir uma posição na justiça do reino de Pindorama?";
+
+    const BLUE_WIZARD_ACCEPTED_MESSAGE =
+      "Que maravilha! O seu compromisso com a mudança já contribui para que Pindorama seja um lugar mais justo.";
+
+    const BLUE_WIZARD_JOURNEY_WARNING_MESSAGE =
+      "Ótima escolha! Mas antes de iniciarmos, preciso alertá-lo que a jornada não será fácil…";
+
+    const BLUE_WIZARD_PINDORAMA_PRIDE_MESSAGE =
+      "Sei que você é capaz e que todo o reino de Pindorama sentirá orgulho de você no futuro. Mesmo assim, antes de começarmos a nossa aventura, há algumas coisas que você precisa saber.";
+
+    const BLUE_WIZARD_IGNORANTUS_DEPOSED_MESSAGE =
+      "Com a queda do Rei Corruptus, o Supremo Feiticeiro Ignorantus, foi deposto do cargo de mago real. Mais tarde, quando a Rainha Honesta assumiu o trono, atribuiu a mim essa elevada missão. Só que, infelizmente, eu não sou tão poderoso quanto o Supremo Feiticeiro.";
+
+    const BLUE_WIZARD_REVERSE_SPELL_MESSAGE =
+      "Estou trabalhando incansavelmente para tentar reverter o feitiço que foi lançado sobre o reino, mas a minha chance de êxito depende muito do interesse e do compromisso de cada cidadão em recuperar a sua Capacidade de Aprendizagem.";
+
+    const BLUE_WIZARD_GRIMOIRE_MESSAGE =
+      "Como você está comprometido com a sua preparação intelectual, precisa reduzir ao máximo o efeito do feitiço sobre você. Consultando o Grimório Proibido, a pedido da Rainha Honesta, descobri como te proteger desse feitiço.";
+
+    const BLUE_WIZARD_XP_MESSAGE =
+      "Durante a sua preparação, você ganhará pontos de experiência que serão somados à sua Capacidade de Aprendizagem. Você conseguirá ver a sua capacidade de aprendizagem na barra de progresso.";
+
+    const BLUE_WIZARD_LEARNING_CAPACITY_MESSAGE =
+      "Devido aos efeitos nefastos do feitiço, sua Capacidade de Aprendizagem está em 50%. Por favor, se esforce para mantê-la acima de 80%, para que eu possa te ajudar durante a sua preparação.";
+
+    const BLUE_WIZARD_STREAK_MESSAGE =
+      "Durante a sua preparação, você precisará garantir a sua ofensiva nos estudos. Faltar um único dia pode reduzir a sua Capacidade de Aprendizagem pela metade. Não queremos isso, certo?";
+
+    const BLUE_WIZARD_COINS_MESSAGE =
+      "A Rainha Honesta financiará os seus estudos de acordo com o seu progresso. Você receberá moedas reais ao longo da sua preparação e poderá usá-las para liberar cursos específicos ou para gastar livremente nas lojas do reino.";
+
+    const BLUE_WIZARD_FINAL_MESSAGE =
+      "Como eu disse, vi o seu futuro na minha bola de cristal. Ele é brilhante. Você conquistará tudo o que deseja. Mas o futuro glorioso não existe sem a dedicação no presente. Posso contar com você?";
+
+    const CAREER_FEEDBACK_MESSAGES = {
+      "MAGISTRATURA":
+        "Que maravilha! Vamos prepará-lo para ser o juiz mais justo do reino.",
+      "MINISTÉRIO PÚBLICO":
+        "Combativo e Justiceiro! Vamos prepará-lo para ser o promotor mais implacável contra as injustiças do reino.",
+      "DEFENSORIA PÚBLICA":
+        "Você não tolera as desigualdades e quer agir em nome das pessoas mais vulneráveis do reino! Vamos prepará-lo para ser o defensor público mais diligente na proteção dos hipossuficientes.",
+      "ADVOCACIA PÚBLICA":
+        "Você quer defender o reino! Vamos prepará-lo para ser o advogado público mais eficiente do país.",
+      "ADVOCACIA PRIVADA":
+        "Que maravilha! Você quer defender os direitos das pessoas contra abusos e arbitrariedades. Vamos prepará-lo para o exame da distinta Ordem dos Advogados de Pindorama, para que você seja o advogado mais combativo do reino.",
+      "POLÍCIA":
+        "Você está cansado de tanta insegurança! Quer investigar crimes e garantir que os malfeitores sejam presos. Vamos prepará-lo para ser o herói das ruas do reino.",
+      "CARTÓRIO":
+        "Você quer ser responsável pelo registro das pessoas e dos imóveis do reino. Excelente. Vamos te ajudar nisso!",
+      "FISCAL":
+        "Incrível! Você quer fiscalizar a aplicação dos recursos do Tesouro Real. Vamos te preparar para garantir que nenhuma moeda seja mal gasta!"
+    };
+
+    const SCENE_FADE_MS = 950;
+    const READY_DELAY_MS = 500;          // pausa entre o fim do texto e a liberação do botão
+    const NOTICE_READY_DELAY_MS = 3000;  // aviso inicial: tempo mínimo de leitura após o texto completo
+    const USER_KEY = "juridiquiz.usuario";
+    const REDUCED_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    let selectedCareer = null;
+
+    // ---- Usuário (simulação local; no futuro: API do servidor) ----
+    function saveUser(user) {
+      try { localStorage.setItem(USER_KEY, JSON.stringify(user)); } catch (e) { /* sem armazenamento: segue normalmente */ }
+    }
+
+    function finishIntro() {
+      saveUser({
+        introConcluida: true,
+        carreira: selectedCareer,
+        moedas: 100,
+        ofensiva: 1,
+        capacidadeAprendizagem: 50,
+        concluidaEm: new Date().toISOString()
+      });
+      try { sessionStorage.setItem("jq-from-intro", "1"); } catch (e) { /* ok */ }   // a área de trabalho abre com um fade-in suave
+      window.location.href = window.JQ_AREA_URL;
+    }
+
+    // ---- Revelação de texto: pode ser completada com toque/clique ou Enter/Espaço ----
+    let activeReveal = null;
+
+    function cancelReveal() {
+      if (activeReveal) {
+        activeReveal.timers.forEach((t) => clearTimeout(t));
+        activeReveal = null;
+      }
+    }
+
+    function finishReveal() {
+      if (!activeReveal) return false;
+      const r = activeReveal;
+      cancelReveal();
+      r.words.forEach((w) => w.classList.add("revealed"));
+      document.querySelectorAll(".talking").forEach((el) => el.classList.remove("talking"));
+      if (r.onComplete) r.onComplete();
+      return true;
+    }
+
+    let noticeRevealTimers = [];
+    let noticeButtonTimer = null;
+
+    function clearNoticeTimers() {
+      cancelReveal();
+      noticeRevealTimers.forEach((timerId) => clearTimeout(timerId));
+      noticeRevealTimers = [];
+      if (noticeButtonTimer) {
+        clearTimeout(noticeButtonTimer);
+        noticeButtonTimer = null;
+      }
+    }
+
+    function fadeOutSection(element, onComplete) {
+      if (!element || element.style.display === "none") {
+        if (onComplete) onComplete();
+        return;
+      }
+
+      element.classList.add("fade-out");
+      element.classList.remove("visible", "active");
+
+      setTimeout(() => {
+        element.style.display = "none";
+        element.classList.remove("fade-out");
+        if (onComplete) onComplete();
+      }, SCENE_FADE_MS);
+    }
+
+    function buildNoticeParagraphs(container, paragraphs) {
+      container.innerHTML = "";
+      const allWords = [];
+
+      paragraphs.forEach((rawParagraph) => {
+        const p = document.createElement("p");
+        p.className = "notice-paragraph";
+        const srText = document.createElement("span");
+        srText.className = "sr-only";
+        srText.textContent = rawParagraph.replace(/\*/g, "");
+        p.appendChild(srText);
+
+        const tokens = rawParagraph.split(/(\*[^*]+\*)/g).filter(Boolean);
+        let needsSpace = false;
+
+        tokens.forEach((token) => {
+          const isBold = token.startsWith("*") && token.endsWith("*") && token.length > 2;
+          const cleanText = isBold ? token.slice(1, -1) : token;
+          const words = cleanText.trim().split(/\s+/).filter(Boolean);
+
+          words.forEach((word) => {
+            if (needsSpace && !/^[,.;:!?)]/.test(word)) {
+              p.appendChild(document.createTextNode(" "));
+            }
+            const span = document.createElement("span");
+            span.className = isBold ? "notice-word bold-term" : "notice-word";
+            span.setAttribute("aria-hidden", "true");
+            span.textContent = word;
+            p.appendChild(span);
+            allWords.push(span);
+            needsSpace = true;
+          });
+        });
+
+        container.appendChild(p);
+      });
+
+      return allWords;
+    }
+
+    function buildDialogueWords(container, text) {
+      container.innerHTML = "";
+      container.setAttribute("aria-live", "polite");
+      const srText = document.createElement("span");
+      srText.className = "sr-only";
+      srText.textContent = text;
+      container.appendChild(srText);
+      const words = text.split(" ");
+      words.forEach((word, index) => {
+        const span = document.createElement("span");
+        span.className = "dialogue-word";
+        span.setAttribute("aria-hidden", "true");
+        span.textContent = word;
+        container.appendChild(span);
+        if (index < words.length - 1) {
+          container.appendChild(document.createTextNode(" "));
+        }
+      });
+      return Array.from(container.querySelectorAll(".dialogue-word"));
+    }
+
+    function revealWordsSmoothly(wordElements, paceMs = 95, onComplete) {
+      cancelReveal();
+      if (!wordElements.length) {
+        if (onComplete) onComplete();
+        return;
+      }
+      if (REDUCED_MOTION) {
+        wordElements.forEach((w) => w.classList.add("revealed"));
+        if (onComplete) onComplete();
+        return;
+      }
+
+      const r = { words: wordElements, onComplete, timers: [] };
+      activeReveal = r;
+      wordElements.forEach((wordEl, idx) => {
+        r.timers.push(setTimeout(() => {
+          wordEl.classList.add("revealed");
+          if (idx === wordElements.length - 1) {
+            activeReveal = null;
+            if (onComplete) onComplete();
+          }
+        }, idx * paceMs));
+      });
+    }
+
+    function setBlueWizardExpression(expression = "receptive") {
+      const leftEyelid = document.getElementById("blueLeftEyelid");
+      const rightEyelid = document.getElementById("blueRightEyelid");
+      const leftBrow = document.getElementById("blueLeftBrow");
+      const rightBrow = document.getElementById("blueRightBrow");
+      const browCrease = document.getElementById("blueBrowCrease");
+      const nose = document.getElementById("blueNose");
+      const mustache = document.getElementById("blueMustache");
+      const mouth = document.getElementById("blueWizardMouth");
+
+      if (expression === "serious") {
+        if (leftEyelid) {
+          leftEyelid.setAttribute("d", "M178 155 L192 156");
+          leftEyelid.setAttribute("stroke-width", "3");
+        }
+        if (rightEyelid) {
+          rightEyelid.setAttribute("d", "M208 156 L222 155");
+          rightEyelid.setAttribute("stroke-width", "3");
+        }
+        if (leftBrow) {
+          leftBrow.setAttribute("d", "M174 148 L194 153");
+          leftBrow.setAttribute("stroke-width", "4.5");
+        }
+        if (rightBrow) {
+          rightBrow.setAttribute("d", "M226 148 L206 153");
+          rightBrow.setAttribute("stroke-width", "4.5");
+        }
+        if (browCrease) {
+          browCrease.setAttribute("opacity", "1");
+        }
+        if (nose) {
+          nose.setAttribute("d", "M200 156 L197 170 L203 171");
+          nose.setAttribute("stroke-width", "2.5");
+        }
+        if (mustache) {
+          mustache.setAttribute("d", "M178 182 Q190 174 200 177 Q210 174 222 182 Q212 186 200 181 Q188 186 178 182 Z");
+        }
+        if (mouth) {
+          mouth.setAttribute("d", "M192 185 Q200 183 208 185");
+        }
+      } else {
+        if (leftEyelid) {
+          leftEyelid.setAttribute("d", "M179 155 Q185 153.5 191 155");
+          leftEyelid.setAttribute("stroke-width", "2.4");
+        }
+        if (rightEyelid) {
+          rightEyelid.setAttribute("d", "M209 155 Q215 153.5 221 155");
+          rightEyelid.setAttribute("stroke-width", "2.4");
+        }
+        if (leftBrow) {
+          leftBrow.setAttribute("d", "M175 146 Q184.5 142 193.5 146.5");
+          leftBrow.setAttribute("stroke-width", "4");
+        }
+        if (rightBrow) {
+          rightBrow.setAttribute("d", "M225 146 Q215.5 142 206.5 146.5");
+          rightBrow.setAttribute("stroke-width", "4");
+        }
+        if (browCrease) {
+          browCrease.setAttribute("opacity", "0");
+        }
+        if (nose) {
+          nose.setAttribute("d", "M200 156 L197.5 169 Q200 171 202.5 170");
+          nose.setAttribute("stroke-width", "2.4");
+        }
+        if (mustache) {
+          mustache.setAttribute("d", "M178 180 Q189 175 200 178 Q211 175 222 180 Q211 184 200 180 Q189 184 178 180 Z");
+        }
+        if (mouth) {
+          mouth.setAttribute("d", "M192.5 183.5 Q200 188.5 207.5 183.5");
+        }
+      }
+    }
+
+    function presentBlueWizardDialogue(message = BLUE_WIZARD_DIALOGUE_MESSAGE, options = {}) {
+      const {
+        fromElement = null,
+        wordPaceMs = 155,
+        minSpeechMs = 6400,
+        expression = "receptive",
+        showCharacter = true,
+        centerHud = false,
+        buttonLabel = "CONTINUAR",
+        onAdvance = null
+      } = options;
+
+      const scene = document.getElementById("blueWizardScene");
+      const stage = document.getElementById("blueWizardStage");
+      const wrap = document.getElementById("blueWizardWrap");
+      const mouth = document.getElementById("blueWizardMouth");
+      const hud = document.getElementById("blueWizardDialogueHud");
+      const textEl = document.getElementById("blueWizardDialogueText");
+      const advanceBtn = document.getElementById("blueWizardAdvanceBtn");
+
+      const startShow = () => {
+        setBlueWizardExpression(expression);
+
+        if (stage) {
+          stage.classList.toggle("hidden-character", !showCharacter);
+        }
+
+        if (hud) {
+          hud.classList.remove("visible");
+          hud.classList.toggle("centered-prompt", centerHud);
+        }
+
+        if (textEl) {
+          textEl.classList.toggle("mission-question", centerHud);
+        }
+
+        if (mouth) {
+          mouth.classList.remove("talking");
+        }
+
+        if (advanceBtn) {
+          advanceBtn.textContent = buttonLabel;
+          advanceBtn.classList.remove("ready");
+          advanceBtn.disabled = false;
+          advanceBtn.onclick = onAdvance || null;
+        }
+
+        const wordEls = buildDialogueWords(textEl, message);
+        const totalSpeechDurationMs = showCharacter
+          ? Math.max(wordEls.length * wordPaceMs + 700, minSpeechMs)
+          : 0;
+
+        if (scene) {
+          scene.style.display = "block";
+          void scene.offsetWidth;
+          scene.classList.remove("fade-out");
+          scene.classList.add("visible");
+        }
+
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            if (wrap) {
+              if (showCharacter) {
+                wrap.classList.add("enter");
+              } else {
+                wrap.classList.remove("enter");
+              }
+            }
+            if (hud) {
+              hud.classList.add("visible");
+            }
+            if (mouth && showCharacter) {
+              mouth.classList.add("talking");
+
+              setTimeout(() => {
+                mouth.classList.remove("talking");
+              }, totalSpeechDurationMs);
+            }
+
+            revealWordsSmoothly(wordEls, wordPaceMs, () => {
+              setTimeout(() => {
+                if (mouth) {
+                  mouth.classList.remove("talking");
+                }
+                if (advanceBtn) {
+                  advanceBtn.classList.add("ready");
+                }
+              }, READY_DELAY_MS);
+            });
+          }, 80);
+        });
+      };
+
+      if (fromElement) {
+        fadeOutSection(fromElement, startShow);
+      } else {
+        startShow();
+      }
+    }
+
+    function transitionBlueWizardScene(message, options = {}) {
+      const {
+        wordPaceMs = 155,
+        minSpeechMs = 4500,
+        expression = "receptive",
+        showCharacter = true,
+        centerHud = false,
+        buttonLabel = "CONTINUAR",
+        onAdvance = null
+      } = options;
+
+      const wrap = document.getElementById("blueWizardWrap");
+      const hud = document.getElementById("blueWizardDialogueHud");
+      const mouth = document.getElementById("blueWizardMouth");
+      const advanceBtn = document.getElementById("blueWizardAdvanceBtn");
+
+      if (advanceBtn) {
+        advanceBtn.disabled = true;
+        advanceBtn.classList.remove("ready");
+      }
+      if (mouth) {
+        mouth.classList.remove("talking");
+      }
+
+      // Faz fade-out suave apenas do diálogo (e do personagem somente se ele for sair de cena)
+      if (hud) {
+        hud.classList.remove("visible");
+      }
+      if (wrap && !showCharacter) {
+        wrap.classList.remove("enter");
+      }
+
+      setTimeout(() => {
+        presentBlueWizardDialogue(message, {
+          fromElement: null,
+          wordPaceMs,
+          minSpeechMs,
+          expression,
+          showCharacter,
+          centerHud,
+          buttonLabel,
+          onAdvance
+        });
+      }, 780);
+    }
+
+    // ---- Selo ilustrativo (valores FIXOS de exemplo: não têm ligação com os valores reais da área de trabalho) ----
+    const BADGE_KINDS = {
+      brain: { icon: "jq-brain", text: "50%" },
+      flame: { icon: "jq-flame", text: "26" },
+      coin:  { icon: "jq-coin",  text: "1000" }
+    };
+    let currentBadgeKind = null;
+
+    function setBlueWizardBadge(kind) {
+      const stage = document.getElementById("blueWizardStage");
+      const badge = document.getElementById("learnBadge");
+      const content = document.getElementById("learnBadgeContent");
+      if (!stage || !badge || !content || kind === currentBadgeKind) return;
+
+      const fill = () => {
+        content.textContent = "";
+        const data = BADGE_KINDS[kind];
+        if (!data) return;
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+        use.setAttribute("href", "#" + data.icon);
+        svg.setAttribute("viewBox", "0 0 48 48");
+        svg.appendChild(use);
+        const label = document.createElement("span");
+        label.textContent = data.text;
+        content.append(svg, label);
+      };
+
+      const hadKind = currentBadgeKind !== null;
+      currentBadgeKind = kind;
+      stage.classList.toggle("with-badge", !!kind);
+      badge.classList.toggle("visible", !!kind);
+
+      if (!kind) return;               // esconde o selo; o conteúdo some junto com o fade do círculo
+      if (!hadKind) { fill(); return; }
+      content.classList.add("swap");   // troca de ícone com um pequeno fade
+      setTimeout(() => { fill(); content.classList.remove("swap"); }, 260);
+    }
+
+    function startBlueWizardFinalScene() {
+      setBlueWizardBadge(null);
+      transitionBlueWizardScene(BLUE_WIZARD_FINAL_MESSAGE, {
+        wordPaceMs: 155,
+        minSpeechMs: 7200,
+        expression: "receptive",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTE COMIGO!",
+        onAdvance: () => {
+          const advanceBtn = document.getElementById("blueWizardAdvanceBtn");
+          const scene = document.getElementById("blueWizardScene");
+          if (advanceBtn) {
+            advanceBtn.disabled = true;
+            advanceBtn.classList.remove("ready");
+          }
+          fadeOutSection(scene, finishIntro);
+        }
+      });
+    }
+
+    function startBlueWizardCoinsScene() {
+      setBlueWizardBadge("coin");
+      transitionBlueWizardScene(BLUE_WIZARD_COINS_MESSAGE, {
+        wordPaceMs: 155,
+        minSpeechMs: 7600,
+        expression: "receptive",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardFinalScene();
+        }
+      });
+    }
+
+    function startBlueWizardStreakScene() {
+      setBlueWizardBadge("flame");
+      transitionBlueWizardScene(BLUE_WIZARD_STREAK_MESSAGE, {
+        wordPaceMs: 155,
+        minSpeechMs: 7000,
+        expression: "receptive",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardCoinsScene();
+        }
+      });
+    }
+
+    function startBlueWizardLearningCapacityScene() {
+      setBlueWizardBadge("brain");
+      transitionBlueWizardScene(BLUE_WIZARD_LEARNING_CAPACITY_MESSAGE, {
+        wordPaceMs: 155,
+        minSpeechMs: 7000,
+        expression: "receptive",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardStreakScene();
+        }
+      });
+    }
+
+    function startBlueWizardXpScene() {
+      setBlueWizardBadge("brain");
+      transitionBlueWizardScene(BLUE_WIZARD_XP_MESSAGE, {
+        wordPaceMs: 155,
+        minSpeechMs: 7200,
+        expression: "receptive",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardLearningCapacityScene();
+        }
+      });
+    }
+
+    function startBlueWizardGrimoireScene() {
+      transitionBlueWizardScene(BLUE_WIZARD_GRIMOIRE_MESSAGE, {
+        wordPaceMs: 155,
+        minSpeechMs: 7400,
+        expression: "receptive",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardXpScene();
+        }
+      });
+    }
+
+    function startBlueWizardReverseSpellScene() {
+      transitionBlueWizardScene(BLUE_WIZARD_REVERSE_SPELL_MESSAGE, {
+        wordPaceMs: 155,
+        minSpeechMs: 7600,
+        expression: "receptive",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardGrimoireScene();
+        }
+      });
+    }
+
+    function startBlueWizardIgnorantusDeposedScene() {
+      transitionBlueWizardScene(BLUE_WIZARD_IGNORANTUS_DEPOSED_MESSAGE, {
+        wordPaceMs: 155,
+        minSpeechMs: 7800,
+        expression: "receptive",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardReverseSpellScene();
+        }
+      });
+    }
+
+    function startBlueWizardPindoramaPrideScene() {
+      transitionBlueWizardScene(BLUE_WIZARD_PINDORAMA_PRIDE_MESSAGE, {
+        wordPaceMs: 155,
+        minSpeechMs: 6800,
+        expression: "receptive",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardIgnorantusDeposedScene();
+        }
+      });
+    }
+
+    function startBlueWizardJourneyWarningScene() {
+      const panel = document.getElementById("careerSelectionPanel");
+
+      presentBlueWizardDialogue(BLUE_WIZARD_JOURNEY_WARNING_MESSAGE, {
+        fromElement: panel,
+        wordPaceMs: 160,
+        minSpeechMs: 4200,
+        expression: "receptive",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardPindoramaPrideScene();
+        }
+      });
+    }
+
+    function openCareerSelectionScene() {
+      const scene = document.getElementById("blueWizardScene");
+      const wrap = document.getElementById("blueWizardWrap");
+      const hud = document.getElementById("blueWizardDialogueHud");
+      const mouth = document.getElementById("blueWizardMouth");
+      const advanceBtn = document.getElementById("blueWizardAdvanceBtn");
+      const panel = document.getElementById("careerSelectionPanel");
+      const feedbackEl = document.getElementById("careerFeedbackText");
+      const careerAdvanceBtn = document.getElementById("careerAdvanceBtn");
+      const optionBtns = document.querySelectorAll(".career-option-btn");
+
+      if (advanceBtn) {
+        advanceBtn.disabled = true;
+        advanceBtn.classList.remove("ready");
+      }
+      if (mouth) {
+        mouth.classList.remove("talking");
+      }
+
+      if (feedbackEl) {
+        feedbackEl.textContent = "";
+      }
+      optionBtns.forEach((btn) => btn.classList.remove("selected"));
+
+      if (careerAdvanceBtn) {
+        careerAdvanceBtn.disabled = true;   // só libera depois que o usuário escolher uma posição
+        selectedCareer = null;
+        careerAdvanceBtn.onclick = () => {
+          careerAdvanceBtn.disabled = true;
+          startBlueWizardJourneyWarningScene();
+        };
+      }
+
+      fadeOutSection(scene, () => {
+        if (wrap) wrap.classList.remove("enter");
+        if (hud) hud.classList.remove("visible");
+
+        if (panel) {
+          panel.style.display = "flex";
+          void panel.offsetWidth;
+          panel.classList.remove("fade-out");
+          panel.classList.add("active");
+        }
+      });
+    }
+
+    function startBlueWizardAcceptedScene() {
+      transitionBlueWizardScene(BLUE_WIZARD_ACCEPTED_MESSAGE, {
+        wordPaceMs: 160,
+        minSpeechMs: 4200,
+        expression: "receptive",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          openCareerSelectionScene();
+        }
+      });
+    }
+
+    function startBlueWizardMissionPromptScene() {
+      transitionBlueWizardScene(BLUE_WIZARD_MISSION_QUESTION, {
+        wordPaceMs: 145,
+        minSpeechMs: 0,
+        expression: "receptive",
+        showCharacter: false,
+        centerHud: true,
+        buttonLabel: "ACEITO A MINHA MISSÃO",
+        onAdvance: () => {
+          startBlueWizardAcceptedScene();
+        }
+      });
+    }
+
+    function startBlueWizardPreparationScene() {
+      transitionBlueWizardScene(BLUE_WIZARD_PREPARATION_MESSAGE, {
+        wordPaceMs: 150,
+        minSpeechMs: 7600,
+        expression: "receptive",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardMissionPromptScene();
+        }
+      });
+    }
+
+    function startBlueWizardMeritScene() {
+      transitionBlueWizardScene(BLUE_WIZARD_MERIT_MESSAGE, {
+        wordPaceMs: 150,
+        minSpeechMs: 7200,
+        expression: "receptive",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardPreparationScene();
+        }
+      });
+    }
+
+    function startBlueWizardRebellionScene() {
+      transitionBlueWizardScene(BLUE_WIZARD_REBELLION_MESSAGE, {
+        wordPaceMs: 150,
+        minSpeechMs: 7600,
+        expression: "receptive",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardMeritScene();
+        }
+      });
+    }
+
+    function startBlueWizardSpellScene() {
+      transitionBlueWizardScene(BLUE_WIZARD_SPELL_MESSAGE, {
+        wordPaceMs: 150,
+        minSpeechMs: 7800,
+        expression: "serious",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardRebellionScene();
+        }
+      });
+    }
+
+    function startBlueWizardJusticeScene() {
+      transitionBlueWizardScene(BLUE_WIZARD_JUSTICE_MESSAGE, {
+        wordPaceMs: 150,
+        minSpeechMs: 6500,
+        expression: "serious",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardSpellScene();
+        }
+      });
+    }
+
+    function startBlueWizardLoreScene() {
+      transitionBlueWizardScene(BLUE_WIZARD_LORE_MESSAGE, {
+        wordPaceMs: 155,
+        minSpeechMs: 6800,
+        expression: "serious",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardJusticeScene();
+        }
+      });
+    }
+
+    function startBlueWizardWarningScene() {
+      transitionBlueWizardScene(BLUE_WIZARD_WARNING_MESSAGE, {
+        wordPaceMs: 165,
+        minSpeechMs: 3600,
+        expression: "serious",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardLoreScene();
+        }
+      });
+    }
+
+    function startBlueWizardIntroScene() {
+      transitionBlueWizardScene(BLUE_WIZARD_INTRO_MESSAGE, {
+        wordPaceMs: 165,
+        minSpeechMs: 3600,
+        expression: "receptive",
+        showCharacter: true,
+        centerHud: false,
+        buttonLabel: "CONTINUAR",
+        onAdvance: () => {
+          startBlueWizardWarningScene();
+        }
+      });
+    }
+
+    function presentWizardDialogue(message, options = {}) {
+      const {
+        fromElement = null,
+        wordPaceMs = 155,
+        minSpeechMs = 6200,
+        onAdvance = null
+      } = options;
+
+      const castleScene = document.getElementById("castleScene");
+      const wizardWrap = document.getElementById("darkWizardWrap");
+      const darkMouth = document.getElementById("darkWizardMouth");
+      const dialogueHud = document.getElementById("dialogueHud");
+      const dialogueText = document.getElementById("dialogueText");
+      const advanceBtn = document.getElementById("advanceBtn");
+
+      const startShow = () => {
+        if (darkMouth) {
+          darkMouth.classList.remove("talking");
+        }
+        if (wizardWrap) {
+          wizardWrap.classList.remove("enter");
+        }
+        if (dialogueHud) {
+          dialogueHud.classList.remove("visible");
+        }
+        if (advanceBtn) {
+          advanceBtn.classList.remove("ready");
+          advanceBtn.disabled = false;
+          advanceBtn.onclick = onAdvance || null;
+        }
+
+        const wordEls = buildDialogueWords(dialogueText, message);
+        const totalSpeechDurationMs = Math.max(wordEls.length * wordPaceMs + 700, minSpeechMs);
+
+        if (castleScene) {
+          castleScene.style.display = "block";
+          void castleScene.offsetWidth;
+          castleScene.classList.remove("fade-out");
+          castleScene.classList.add("visible");
+        }
+
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            if (wizardWrap) {
+              wizardWrap.classList.add("enter");
+            }
+            if (dialogueHud) {
+              dialogueHud.classList.add("visible");
+            }
+            if (darkMouth) {
+              darkMouth.classList.add("talking");
+
+              setTimeout(() => {
+                darkMouth.classList.remove("talking");
+              }, totalSpeechDurationMs);
+            }
+
+            revealWordsSmoothly(wordEls, wordPaceMs, () => {
+              setTimeout(() => {
+                if (darkMouth) {
+                  darkMouth.classList.remove("talking");
+                }
+                if (advanceBtn) {
+                  advanceBtn.classList.add("ready");
+                }
+              }, READY_DELAY_MS);
+            });
+          }, 80);
+        });
+      };
+
+      if (fromElement) {
+        fadeOutSection(fromElement, startShow);
+      } else {
+        startShow();
+      }
+    }
+
+    function presentQueenDialogue(message, options = {}) {
+      const {
+        fromElement = null,
+        wordPaceMs = 195,
+        minSpeechMs = 4800,
+        onAdvance = null
+      } = options;
+
+      const queenScene = document.getElementById("queenScene");
+      const queenWrap = document.getElementById("queenWrap");
+      const queenMouth = document.getElementById("queenMouth");
+      const queenDialogueHud = document.getElementById("queenDialogueHud");
+      const queenDialogueText = document.getElementById("queenDialogueText");
+      const queenAdvanceBtn = document.getElementById("queenAdvanceBtn");
+
+      const startShow = () => {
+        if (queenMouth) {
+          queenMouth.classList.remove("talking");
+        }
+        if (queenWrap) {
+          queenWrap.classList.remove("enter");
+        }
+        if (queenDialogueHud) {
+          queenDialogueHud.classList.remove("visible");
+        }
+        if (queenAdvanceBtn) {
+          queenAdvanceBtn.classList.remove("ready");
+          queenAdvanceBtn.disabled = false;
+          queenAdvanceBtn.onclick = onAdvance || null;
+        }
+
+        const wordEls = buildDialogueWords(queenDialogueText, message);
+        const totalSpeechDurationMs = Math.max(wordEls.length * wordPaceMs + 700, minSpeechMs);
+
+        if (queenScene) {
+          queenScene.style.display = "block";
+          void queenScene.offsetWidth;
+          queenScene.classList.remove("fade-out");
+          queenScene.classList.add("visible");
+        }
+
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            if (queenWrap) {
+              queenWrap.classList.add("enter");
+            }
+            if (queenDialogueHud) {
+              queenDialogueHud.classList.add("visible");
+            }
+            if (queenMouth) {
+              queenMouth.classList.add("talking");
+
+              setTimeout(() => {
+                queenMouth.classList.remove("talking");
+              }, totalSpeechDurationMs);
+            }
+
+            revealWordsSmoothly(wordEls, wordPaceMs, () => {
+              setTimeout(() => {
+                if (queenMouth) {
+                  queenMouth.classList.remove("talking");
+                }
+                if (queenAdvanceBtn) {
+                  queenAdvanceBtn.classList.add("ready");
+                }
+              }, READY_DELAY_MS);
+            });
+          }, 80);
+        });
+      };
+
+      if (fromElement) {
+        fadeOutSection(fromElement, startShow);
+      } else {
+        startShow();
+      }
+    }
+
+    function presentKingDialogue(message, options = {}) {
+      const {
+        fromElement = null,
+        wordPaceMs = 205,
+        minSpeechMs = 4200,
+        onAdvance = null
+      } = options;
+
+      const kingScene = document.getElementById("kingScene");
+      const kingWrap = document.getElementById("kingWrap");
+      const kingMouth = document.getElementById("kingMouth");
+      const kingDialogueHud = document.getElementById("kingDialogueHud");
+      const kingDialogueText = document.getElementById("kingDialogueText");
+      const kingAdvanceBtn = document.getElementById("kingAdvanceBtn");
+
+      const startShow = () => {
+        if (kingMouth) {
+          kingMouth.classList.remove("talking");
+        }
+        if (kingWrap) {
+          kingWrap.classList.remove("enter");
+        }
+        if (kingDialogueHud) {
+          kingDialogueHud.classList.remove("visible");
+        }
+        if (kingAdvanceBtn) {
+          kingAdvanceBtn.classList.remove("ready");
+          kingAdvanceBtn.disabled = false;
+          kingAdvanceBtn.onclick = onAdvance || null;
+        }
+
+        const wordEls = buildDialogueWords(kingDialogueText, message);
+        const totalSpeechDurationMs = Math.max(wordEls.length * wordPaceMs + 650, minSpeechMs);
+
+        if (kingScene) {
+          kingScene.style.display = "block";
+          void kingScene.offsetWidth;
+          kingScene.classList.remove("fade-out");
+          kingScene.classList.add("visible");
+        }
+
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            if (kingWrap) {
+              kingWrap.classList.add("enter");
+            }
+            if (kingDialogueHud) {
+              kingDialogueHud.classList.add("visible");
+            }
+            if (kingMouth) {
+              kingMouth.classList.add("talking");
+
+              setTimeout(() => {
+                kingMouth.classList.remove("talking");
+              }, totalSpeechDurationMs);
+            }
+
+            revealWordsSmoothly(wordEls, wordPaceMs, () => {
+              setTimeout(() => {
+                if (kingMouth) {
+                  kingMouth.classList.remove("talking");
+                }
+                if (kingAdvanceBtn) {
+                  kingAdvanceBtn.classList.add("ready");
+                }
+              }, READY_DELAY_MS);
+            });
+          }, 80);
+        });
+      };
+
+      if (fromElement) {
+        fadeOutSection(fromElement, startShow);
+      } else {
+        startShow();
+      }
+    }
+
+    function startBattleLoadingScene() {
+      const queenScene = document.getElementById("queenScene");
+      const battleLoadingScreen = document.getElementById("battleLoadingScreen");
+
+      fadeOutSection(queenScene, () => {
+        if (battleLoadingScreen) {
+          battleLoadingScreen.style.display = "flex";
+          void battleLoadingScreen.offsetWidth;
+          battleLoadingScreen.classList.remove("fade-out");
+          battleLoadingScreen.classList.add("active");
+        }
+
+        // Espadas (3 ciclos de 2,4s) -> transição para a tela de carregamento do mago -> fade-out -> área de trabalho
+        setTimeout(() => {
+          fadeOutSection(battleLoadingScreen);
+          runSplashScreen(7000, finishIntro);
+        }, 7200);
+      });
+    }
+
+    function startQueenFinalScene() {
+      const castleScene = document.getElementById("castleScene");
+
+      presentQueenDialogue(QUEEN_FINAL_DIALOGUE_MESSAGE, {
+        fromElement: castleScene,
+        wordPaceMs: 185,
+        minSpeechMs: 7400,
+        onAdvance: () => {
+          const queenAdvanceBtn = document.getElementById("queenAdvanceBtn");
+          if (queenAdvanceBtn) {
+            queenAdvanceBtn.disabled = true;
+            queenAdvanceBtn.classList.remove("ready");
+          }
+          startBattleLoadingScene();
+        }
+      });
+    }
+
+    function startWizardReturnScene() {
+      const queenScene = document.getElementById("queenScene");
+
+      presentWizardDialogue(WIZARD_RETURN_DIALOGUE_MESSAGE, {
+        fromElement: queenScene,
+        wordPaceMs: 155,
+        minSpeechMs: 6800,
+        onAdvance: () => {
+          const advanceBtn = document.getElementById("advanceBtn");
+          if (advanceBtn) {
+            advanceBtn.disabled = true;
+            advanceBtn.classList.remove("ready");
+          }
+          startQueenFinalScene();
+        }
+      });
+    }
+
+    function startQueenReturnScene() {
+      const kingScene = document.getElementById("kingScene");
+
+      presentQueenDialogue(QUEEN_RETURN_DIALOGUE_MESSAGE, {
+        fromElement: kingScene,
+        wordPaceMs: 195,
+        minSpeechMs: 6500,
+        onAdvance: () => {
+          const queenAdvanceBtn = document.getElementById("queenAdvanceBtn");
+          if (queenAdvanceBtn) {
+            queenAdvanceBtn.disabled = true;
+            queenAdvanceBtn.classList.remove("ready");
+          }
+          startWizardReturnScene();
+        }
+      });
+    }
+
+    function startKingReturnScene() {
+      const queenScene = document.getElementById("queenScene");
+
+      presentKingDialogue(KING_RETURN_DIALOGUE_MESSAGE, {
+        fromElement: queenScene,
+        wordPaceMs: 195,
+        minSpeechMs: 5200,
+        onAdvance: () => {
+          const kingAdvanceBtn = document.getElementById("kingAdvanceBtn");
+          if (kingAdvanceBtn) {
+            kingAdvanceBtn.disabled = true;
+            kingAdvanceBtn.classList.remove("ready");
+          }
+          startQueenReturnScene();
+        }
+      });
+    }
+
+    function startQueenScene() {
+      const kingScene = document.getElementById("kingScene");
+
+      presentQueenDialogue(QUEEN_DIALOGUE_MESSAGE, {
+        fromElement: kingScene,
+        wordPaceMs: 195,
+        minSpeechMs: 4800,
+        onAdvance: () => {
+          const queenAdvanceBtn = document.getElementById("queenAdvanceBtn");
+          if (queenAdvanceBtn) {
+            queenAdvanceBtn.disabled = true;
+            queenAdvanceBtn.classList.remove("ready");
+          }
+          startKingReturnScene();
+        }
+      });
+    }
+
+    function startKingScene() {
+      const castleScene = document.getElementById("castleScene");
+
+      presentKingDialogue(KING_DIALOGUE_MESSAGE, {
+        fromElement: castleScene,
+        wordPaceMs: 205,
+        minSpeechMs: 4200,
+        onAdvance: () => {
+          const kingAdvanceBtn = document.getElementById("kingAdvanceBtn");
+          if (kingAdvanceBtn) {
+            kingAdvanceBtn.disabled = true;
+            kingAdvanceBtn.classList.remove("ready");
+          }
+          startQueenScene();
+        }
+      });
+    }
+
+    function openNoticeScreen() {
+      clearNoticeTimers();
+
+      const noticeScreen = document.getElementById("noticeScreen");
+      const noticeHud = document.getElementById("noticeHud");
+      const noticeContent = document.getElementById("noticeContent");
+      const acknowledgeBtn = document.getElementById("acknowledgeBtn");
+
+      if (acknowledgeBtn) {
+        acknowledgeBtn.classList.remove("ready");
+        acknowledgeBtn.disabled = false;
+      }
+
+      if (noticeHud) {
+        noticeHud.classList.remove("visible");
+      }
+
+      const noticeWords = buildNoticeParagraphs(noticeContent, NOTICE_PARAGRAPHS);
+
+      if (noticeScreen) {
+        noticeScreen.style.display = "flex";
+        void noticeScreen.offsetWidth;
+        noticeScreen.classList.remove("fade-out");
+        noticeScreen.classList.add("active");
+      }
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          if (noticeHud) {
+            noticeHud.classList.add("visible");
+          }
+
+          revealWordsSmoothly(noticeWords, 80, () => {
+            noticeButtonTimer = setTimeout(() => {
+              if (acknowledgeBtn) {
+                acknowledgeBtn.classList.add("ready");
+              }
+            }, NOTICE_READY_DELAY_MS);
+          });
+        }, 80);
+      });
+    }
+
+    function runSplashScreen(durationMs = 10000, onComplete = null) {
+      const splash = document.getElementById("splashScreen");
+      const potionFill = document.getElementById("potionFill");
+      const mouth = document.getElementById("wizardMouth");
+
+      if (mouth) {
+        mouth.classList.remove("mumble");
+      }
+
+      if (splash) {
+        splash.style.display = "flex";
+        void splash.offsetWidth;
+        splash.classList.remove("fade-out");
+        splash.classList.add("active");
+      }
+
+      if (potionFill) {
+        potionFill.classList.remove("running");
+        void potionFill.offsetWidth;
+        potionFill.classList.add("running");
+      }
+
+      setTimeout(() => {
+        if (mouth) {
+          mouth.classList.add("mumble");
+        }
+      }, Math.min(7000, durationMs - 2500));
+
+      setTimeout(() => {
+        fadeOutSection(splash, onComplete);
+      }, durationMs);
+    }
+
+    function startCastleAfterSecondSplash() {
+      const castleScene = document.getElementById("castleScene");
+      const wizardWrap = document.getElementById("darkWizardWrap");
+      const darkMouth = document.getElementById("darkWizardMouth");
+      const dialogueHud = document.getElementById("dialogueHud");
+      const dialogueText = document.getElementById("dialogueText");
+      const advanceBtn = document.getElementById("advanceBtn");
+
+      const wordEls = buildDialogueWords(dialogueText, DIALOGUE_MESSAGE);
+
+      if (castleScene) {
+        castleScene.style.display = "block";
+        void castleScene.offsetWidth;
+        castleScene.classList.remove("fade-out");
+        castleScene.classList.add("visible");
+      }
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          if (wizardWrap) {
+            wizardWrap.classList.add("enter");
+          }
+          if (dialogueHud) {
+            dialogueHud.classList.add("visible");
+          }
+          if (darkMouth) {
+            darkMouth.classList.add("talking");
+
+            setTimeout(() => {
+              darkMouth.classList.remove("talking");
+            }, 8000);
+          }
+
+          revealWordsSmoothly(wordEls, 155, () => {
+            setTimeout(() => {
+              if (advanceBtn) {
+                advanceBtn.classList.add("ready");
+              }
+            }, READY_DELAY_MS);
+          });
+        }, 80);
+      });
+
+      if (advanceBtn) {
+        advanceBtn.disabled = false;
+        advanceBtn.onclick = () => {
+          advanceBtn.disabled = true;
+          advanceBtn.classList.remove("ready");
+          startKingScene();
+        };
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.__JQ_SKIP) return;   // usuário recorrente: já está sendo levado à área de trabalho
+
+      const noticeScreen = document.getElementById("noticeScreen");
+      const acknowledgeBtn = document.getElementById("acknowledgeBtn");
+      const advanceBtn = document.getElementById("advanceBtn");
+      const optionBtns = document.querySelectorAll(".career-option-btn");
+      const feedbackEl = document.getElementById("careerFeedbackText");
+
+      optionBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const careerKey = btn.getAttribute("data-career");
+          const message = CAREER_FEEDBACK_MESSAGES[careerKey];
+          if (!message || !feedbackEl) return;
+
+          optionBtns.forEach((item) => {
+            item.classList.remove("selected");
+            item.setAttribute("aria-pressed", "false");
+          });
+          btn.classList.add("selected");
+          btn.setAttribute("aria-pressed", "true");
+          feedbackEl.textContent = message;
+          selectedCareer = careerKey;
+          const careerBtn = document.getElementById("careerAdvanceBtn");
+          if (careerBtn) careerBtn.disabled = false;
+        });
+      });
+
+      if (acknowledgeBtn) {
+        acknowledgeBtn.addEventListener("click", () => {
+          acknowledgeBtn.disabled = true;
+          clearNoticeTimers();
+
+          fadeOutSection(noticeScreen, () => {
+            runSplashScreen(10000, startCastleAfterSecondSplash);
+          });
+        });
+      }
+
+      // Anel de foco só para quem navega com Tab
+      document.addEventListener("keydown", (e) => { if (e.key === "Tab") document.body.classList.add("using-tab"); });
+      ["pointerdown", "touchstart"].forEach((ev) =>
+        document.addEventListener(ev, () => document.body.classList.remove("using-tab"), { passive: true })
+      );
+
+      // Faz o efeito de pressionamento (:active) funcionar também no Safari/iOS
+      document.addEventListener("touchstart", () => {}, { passive: true });
+
+      // Toque/clique na fala (ou Enter/Espaço) completa o texto na hora
+      document.addEventListener("click", (e) => {
+        if (e.target.closest && e.target.closest(".dialogue-box, .notice-box")) finishReveal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && activeReveal && !(e.target.closest && e.target.closest("button"))) {
+          e.preventDefault();
+          finishReveal();
+        }
+      });
+
+      // Quando um botão de avanço é liberado, leva o foco até ele (teclado: Enter/Espaço avança)
+      const readyObserver = new MutationObserver((mutations) => {
+        mutations.forEach((m) => {
+          const el = m.target;
+          const was = (m.oldValue || "").split(/\s+/).includes("ready");
+          if (!was && el.classList.contains("ready") && !el.disabled) {
+            setTimeout(() => el.focus({ preventScroll: true }), 80);
+          }
+        });
+      });
+      document.querySelectorAll(".advance-btn, .acknowledge-btn").forEach((b) =>
+        readyObserver.observe(b, { attributes: true, attributeFilter: ["class"], attributeOldValue: true })
+      );
+
+      // 1ª exibição: Splash / Carregamento (5s) -> fade-out -> AVISO
+      runSplashScreen(5000, openNoticeScreen);
+    });
+  </script>
+</body>
+</html>
